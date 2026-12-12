@@ -200,7 +200,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-.toc-header-scroll {
+:is(.toc-header-scroll, .toc-horizontal) {
   font-family: var(--font-system);
   font-size: 1rem;
   line-height: 1.5;
@@ -317,13 +317,13 @@ body {
   .cl-multi .toc-scroll-arrow:is(:hover, :focus-visible) { color: #324e73; }
   .cl-multi .toc-scroll-arrow:disabled { visibility: hidden; }
 
-  .cl-multi .toc-header-scroll {
+  :is(.cl-multi .toc-header-scroll, .toc-horizontal) {
     --toc-scrollbar-thumb: #8290a2;
     position: static;
     min-width: 0;
     display: flex;
     align-items: flex-start;
-    height: 3.5rem;
+    height: var(--toc-height, 3.5rem);
     max-height: none;
     overflow-x: auto;
     overflow-y: hidden;
@@ -333,23 +333,23 @@ body {
     scrollbar-color: var(--toc-scrollbar-thumb) transparent;
   }
 
-  .cl-multi .toc-header-scroll:is(:hover, :focus-within, :focus-visible) {
+  :is(.cl-multi .toc-header-scroll, .toc-horizontal):is(:hover, :focus-within, :focus-visible) {
     --toc-scrollbar-thumb: #64748b;
   }
   @supports selector(::-webkit-scrollbar) {
     /* Standard thin/color settings override these per-axis styles in Chromium. */
-    .cl-multi .toc-header-scroll { scrollbar-width: auto; scrollbar-color: auto; }
-    .cl-multi .toc-header-scroll::-webkit-scrollbar { height: var(--toc-scrollbar-size); }
-    .cl-multi .toc-header-scroll::-webkit-scrollbar-track { background: transparent; margin: 0; }
-    .cl-multi .toc-header-scroll::-webkit-scrollbar-thumb {
+    :is(.cl-multi .toc-header-scroll, .toc-horizontal) { scrollbar-width: auto; scrollbar-color: auto; }
+    :is(.cl-multi .toc-header-scroll, .toc-horizontal)::-webkit-scrollbar { height: var(--toc-scrollbar-size); }
+    :is(.cl-multi .toc-header-scroll, .toc-horizontal)::-webkit-scrollbar-track { background: transparent; margin: 0; }
+    :is(.cl-multi .toc-header-scroll, .toc-horizontal)::-webkit-scrollbar-thumb {
       background: var(--toc-scrollbar-thumb);
       border: 0;
       border-radius: 0;
     }
-    .cl-multi .toc-header-scroll::-webkit-scrollbar-button { display: none; }
+    :is(.cl-multi .toc-header-scroll, .toc-horizontal)::-webkit-scrollbar-button { display: none; }
   }
 
-  .cl-multi .toc-list {
+  :is(.cl-multi, .toc-horizontal) .toc-list {
     flex: none;
     display: flex;
     align-items: stretch;
@@ -358,9 +358,9 @@ body {
     min-width: 100%;
   }
 
-  .cl-multi .toc-list-item { width: auto; }
+  :is(.cl-multi, .toc-horizontal) .toc-list-item { width: auto; }
 
-  .cl-multi .toc-list-item .toc-link {
+  :is(.cl-multi, .toc-horizontal) .toc-list-item .toc-link {
     display: block;
     writing-mode: horizontal-tb;
     height: 100%;
@@ -386,6 +386,8 @@ body {
 .cl-multi .is-active-li > .toc-link {
   border-bottom-color: #324e73;
 }
+
+.toc-horizontal .toc-link[aria-current="location"] { border-bottom-color: var(--note-accent); }
 
 .batsu {
   position: relative;
