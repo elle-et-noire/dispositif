@@ -305,7 +305,7 @@ a { color: var(--deck-link); text-underline-offset: .22em; }
   }
   [data-slide-view="present"] .permutation-results {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(6em, auto);
+    grid-template-columns: minmax(0, 1fr) 7em;
     align-items: stretch;
     gap: .45em;
   }
