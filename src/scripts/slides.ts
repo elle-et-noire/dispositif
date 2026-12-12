@@ -60,7 +60,7 @@ function startDeck(deck: HTMLElement) {
     position.value = `${index + 1} / ${pages.length}`
       + (steps[index].length ? ` · 段階 ${step} / ${steps[index].length}` : "");
     controls.hidden = reading;
-    view.textContent = reading ? "発表表示に戻る" : "通読する";
+    view.textContent = reading ? "スライドに戻る" : "通読する";
     deck.dataset.slideView = reading ? "read" : "present";
     scrollableMath();
     deck.dispatchEvent(new Event("slides:change"));

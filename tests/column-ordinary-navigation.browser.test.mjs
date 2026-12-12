@@ -3,7 +3,7 @@
 // tests exercised and that remains supported is checked here in both engines.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BASE_URL, engines, launch } from "./browser.mjs";
+import { articleCard, BASE_URL, engines, launch } from "./browser.mjs";
 
 const KEY = 'dispositif:columns';
 // The reader's own script: a hashed chunk in a build, an Astro module request
@@ -439,7 +439,7 @@ for (const [name, engine] of engines) {
         await frames(page, 4);
         await verify('direct access');
         await page.goto(BASE_URL);
-        await page.locator('a[href$="symmetric-polynomial/"]').click();
+        await articleCard(page).click();
         await articleReady(page, 'symmetric-polynomial');
         await frames(page, 4);
         await verify('index navigation');
@@ -605,7 +605,7 @@ for (const [name, engine] of engines) {
       await setMode(context, 'multi');
       const page = await context.newPage();
       await page.goto(BASE_URL);
-      await page.locator('a[href$="symmetric-polynomial/"]').click();
+      await articleCard(page).click();
       await articleReady(page, 'symmetric-polynomial');
       await page.evaluate(() => document.querySelector('.cl-viewport').focus({ preventScroll: true }));
       await page.keyboard.press('PageDown');

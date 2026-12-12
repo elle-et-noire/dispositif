@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { articleUrl, BASE_URL, engines, launch, waitForColumnLayout } from "./browser.mjs";
+import { articleUrl, articleCard, BASE_URL, engines, launch, waitForColumnLayout } from "./browser.mjs";
 
 // cl-pending hides the article without an inherited property (clip-path), so
 // check what it hides: computed clip-path, hit testing at the viewport centre
@@ -43,7 +43,7 @@ for (const [name, engine] of engines) {
           document.addEventListener('astro:after-swap', record);
         }, [mode, pendingState.toString()]);
         await page.goto(BASE_URL);
-        await page.locator('a[href$="symmetric-polynomial/"]').click();
+        await articleCard(page).click();
         await page.waitForFunction(() => document.documentElement.dataset.pageKind === 'article' && !document.documentElement.classList.contains('cl-pending'));
         const verify = async (where) => {
           const paints = await page.evaluate(() => window.initialPaints);

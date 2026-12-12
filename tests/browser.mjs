@@ -11,6 +11,10 @@ export const articleUrl = (slug = "symmetric-polynomial", suffix = "") => new UR
 /** The article most tests use: it has math, code, details and many headings. */
 export const ARTICLE_URL = articleUrl();
 
+// 通常の記事とスライド形式の記事に同じslugを使えるので、パス全体で選ぶ。
+export const articleCard = (page, slug = "symmetric-polynomial") =>
+  page.locator(`[data-article-index] a[href="${new URL(articleUrl(slug)).pathname}"]`);
+
 const available = { chromium, firefox, webkit };
 const names = Object.keys(available);
 const selected = process.env.TEST_ENGINES?.split(",").map((name) => name.trim()) ?? ["chromium", "firefox"];

@@ -208,7 +208,7 @@ for (const [engineName, engine] of engines) {
     }
     await page.goto(base);
     await page.evaluate(() => document.fonts.ready);
-    const link = page.locator(`a[href$="${article}/"]`).first();
+    const link = page.locator(`[data-article-index] a[href="${new URL(`${article}/`, base).pathname}"]`);
     await link.scrollIntoViewIfNeeded();
     await link.hover();
     await page.waitForTimeout(300);

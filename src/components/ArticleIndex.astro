@@ -2,11 +2,16 @@
 import PostCard from "./PostCard.astro";
 import { getAllPosts } from "@lib/post";
 import { articleMathFonts } from "@lib/convert";
+import { getAllDecks } from "@lib/slides";
 
-const posts = getAllPosts();
-// Every page renders this index. A post that fails to convert breaks only its
-// own page (and the build); here it just goes without a font prefetch.
-const mathFonts = await Promise.all(posts.map((post) => articleMathFonts(post.content).catch(() => [])));
+// 通常の記事だけが同じ文書内で開く。変換エラーは該当ページで報告し、一覧では先読みを省く。
+const articles = await Promise.all(getAllPosts().map(async ({ slug, data, content }) => ({
+  slug, data, slides: false, mathFonts: await articleMathFonts(content).catch(() => []),
+})));
+const cards = [
+  ...articles,
+  ...getAllDecks().map(({ slug, data }) => ({ slug, data, slides: true })),
+].sort((a, b) => b.data.publish.localeCompare(a.data.publish) || a.slug.localeCompare(b.slug));
 ---
 
 <div
@@ -14,7 +19,7 @@ const mathFonts = await Promise.all(posts.map((post) => articleMathFonts(post.co
   transition:persist="article-index"
   class="mx-auto flex w-full flex-col items-center gap-3 px-2 pb-16 pt-20 md:w-[48rem]"
 >
-  {posts.map((post, i) => <PostCard slug={post.slug} data={post.data} mathFonts={mathFonts[i]} />)}
+  {cards.map((card) => <PostCard {...card} />)}
 </div>
 
 <script>

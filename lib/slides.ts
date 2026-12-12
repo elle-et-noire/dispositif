@@ -7,7 +7,7 @@ import remarkGfm from "remark-gfm";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 import type { Element, ElementContent, Root } from "hast";
-import { getAllSlugs, parseFrontmatter } from "./post";
+import { parseFrontmatter } from "./post";
 import { preprocessMarkdown } from "./preprocess";
 import { renderMarkdown } from "./convert";
 import { renderWidget } from "./slide-widgets";
@@ -16,7 +16,6 @@ const directory = "slides";
 const parser = unified().use(remarkParse).use(remarkGfm);
 
 export function getAllDecks() {
-  if (getAllSlugs().includes("slides")) throw new Error("post/slides.md は講演一覧 /slides/ と競合します。");
   const files = readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isFile() && entry.name.endsWith(".md")) return [[entry.name.slice(0, -3), entry.name]];
     if (entry.isDirectory() && readdirSync(join(directory, entry.name)).includes("index.md")) {
@@ -34,7 +33,7 @@ export function getAllDecks() {
     if (!/^\uFEFF?---[ \t]*\r?\n/.test(raw)) throw new Error(`${file}: YAML の frontmatter を指定してください。`);
     const { content, data } = matter(raw);
     return { slug, file, content, data: parseFrontmatter(file, data) };
-  }).sort((a, b) => b.data.publish.localeCompare(a.data.publish) || a.slug.localeCompare(b.slug));
+  });
 }
 
 export type Deck = ReturnType<typeof getAllDecks>[number];
