@@ -25,6 +25,7 @@ function startDeck(deck: HTMLElement) {
   const position = controls.querySelector<HTMLOutputElement>("output")!;
   const view = deck.querySelector<HTMLButtonElement>("[data-slide-view]")!;
   let reading = false;
+  let readingAnchor = 0;
   let index = 0;
   let step = 0;
 
@@ -76,8 +77,10 @@ function startDeck(deck: HTMLElement) {
     for (let parent: HTMLElement | null = destination; parent && parent !== article; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
-    if (reading) destination.scrollIntoView({ block: "start", inline: "nearest" });
-    else if (destination === heading()) window.scrollTo(0, 0);
+    if (reading) {
+      destination.scrollIntoView({ block: "start", inline: "nearest" });
+      readingAnchor = window.scrollY;
+    } else if (destination === heading()) window.scrollTo(0, 0);
     else destination.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (focus) {
       if (destination.tabIndex < 0) destination.tabIndex = -1;
@@ -95,7 +98,10 @@ function startDeck(deck: HTMLElement) {
     const stored = history.state?.slide;
     const savedStep = stored?.hash === hash && Number.isInteger(stored.step) ? stored.step : 0;
     apply(page, Math.min(steps[page].length, Math.max(savedStep, targetStep)));
-    if (reading && found < 0 && !focus) window.scrollTo(0, 0);
+    if (reading && found < 0 && !focus) {
+      window.scrollTo(0, 0);
+      readingAnchor = window.scrollY;
+    }
     else showTarget(found < 0 ? null : target, focus);
   }
 
@@ -122,6 +128,10 @@ function startDeck(deck: HTMLElement) {
   }
 
   function readingPage() {
+    if (Math.abs(window.scrollY - readingAnchor) < 2) return index;
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      return pages.length - 1;
+    }
     const line = Math.min(window.innerHeight / 3, 150);
     const checked = pages.findLastIndex((page) => page.getBoundingClientRect().top <= line);
     return checked < 0 ? 0 : checked;
