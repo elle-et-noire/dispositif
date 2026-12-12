@@ -37,3 +37,27 @@ a { color: #125e69; text-underline-offset: .22em; }
 .slide img { max-width: 100%; height: auto; }
 .slide .scrollable { display: block; overflow-x: auto; }
 .slide pre { overflow-x: auto; padding: .85em; background: #172b36; color: #fff; }
+
+.deck-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .5rem;
+  margin: .75rem 0;
+}
+[hidden] { display: none !important; }
+.deck-controls button:last-child { justify-self: end; }
+.deck-controls button:first-child { justify-self: start; }
+.deck-controls output { font-variant-numeric: tabular-nums; }
+.deck button {
+  min-height: 44px;
+  padding: .35em .8em;
+  font: inherit;
+  color: inherit;
+  background: #f8faf9;
+  border: 1px solid #8da6af;
+  border-radius: .35rem;
+  cursor: pointer;
+}
+.deck button[aria-disabled="true"] { opacity: .57; cursor: default; }
+.deck [aria-current="location"] { font-weight: 750; }

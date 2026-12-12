@@ -28,5 +28,14 @@ const { html, css, headings } = await renderDeck(deck);
       </nav>
     </details>
     <article aria-label={deck.data.title} set:html={html} />
+    <nav class="deck-controls" data-slide-controls aria-label="ページ送り" hidden>
+      <button type="button" data-slide-prev><span aria-hidden="true">←</span> 前へ</button>
+      <output aria-label="現在位置"></output>
+      <button type="button" data-slide-next>次へ <span aria-hidden="true">→</span></button>
+    </nav>
   </main>
 </SlideLayout>
+
+<script>
+  import "../../scripts/slides";
+</script>
