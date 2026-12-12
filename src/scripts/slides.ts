@@ -14,17 +14,19 @@ function fragmentTarget(hash: string): HTMLElement | null {
 }
 
 function startDeck(deck: HTMLElement) {
-  const article = deck.querySelector("article")!;
-  const pages = [...article.querySelectorAll<HTMLElement>(":scope > [data-slide]")];
+  const article = deck.querySelector<HTMLElement>(".deck-content")!;
+  const pages = [...article.querySelectorAll<HTMLElement>(".post > [data-slide]")];
+  if (!pages.length) return;
   const steps = pages.map((page) => [...page.querySelectorAll<HTMLElement>(":scope > [data-slide-step]")]);
-  const toolbar = deck.querySelector<HTMLElement>(".deck-toolbar")!;
-  const toc = deck.querySelector<HTMLDetailsElement>(".deck-toc")!;
-  const tocLists = [...deck.querySelectorAll("[data-slide-toc]")].map((nav) => nav.querySelectorAll("a"));
+  const scrollport = deck.querySelector<HTMLElement>(".cl-article-scrollport")!;
+  const toolbar = deck.querySelector<HTMLElement>(".cl-toolbar")!;
+  const toc = deck.querySelector<HTMLDetailsElement>(".cl-mobile-toc")!;
+  const tocLists = [...deck.querySelectorAll("[data-toc-variant]")].map((nav) => nav.querySelectorAll("a.toc-link"));
   const controls = deck.querySelector<HTMLElement>("[data-slide-controls]")!;
   const previous = controls.querySelector<HTMLButtonElement>("[data-slide-prev]")!;
   const next = controls.querySelector<HTMLButtonElement>("[data-slide-next]")!;
   const position = controls.querySelector<HTMLOutputElement>("output")!;
-  const view = deck.querySelector<HTMLButtonElement>("[data-slide-view]")!;
+  const view = deck.querySelector<HTMLButtonElement>("[data-slide-view-toggle]")!;
   let reading = false;
   let readingAnchor = 0;
   let index = 0;
@@ -70,7 +72,9 @@ function startDeck(deck: HTMLElement) {
     position.value = `${index + 1} / ${pages.length}`
       + (steps[index].length ? ` · 段階 ${step} / ${steps[index].length}` : "");
     controls.hidden = reading;
-    view.textContent = reading ? "スライドに戻る" : "通読する";
+    view.setAttribute("aria-label", reading ? "スライドに戻る" : "通読する");
+    scrollport.tabIndex = reading ? 0 : -1;
+    document.documentElement.toggleAttribute("data-article-paper", reading);
     deck.dataset.slideView = reading ? "read" : "present";
     scrollableMath();
     deck.dispatchEvent(new Event("slides:change"));
@@ -88,8 +92,9 @@ function startDeck(deck: HTMLElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
     if (reading) {
-      destination.scrollIntoView({ block: "start", inline: "nearest" });
-      readingAnchor = window.scrollY;
+      if (destination === heading(0)) scrollport.scrollTo(0, 0);
+      else destination.scrollIntoView({ block: "start", inline: "nearest" });
+      readingAnchor = scrollport.scrollTop;
     } else if (destination === heading()) window.scrollTo(0, 0);
     else destination.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (focus) {
@@ -109,8 +114,8 @@ function startDeck(deck: HTMLElement) {
     const savedStep = stored?.hash === hash && Number.isInteger(stored.step) ? stored.step : 0;
     apply(page, Math.min(steps[page].length, Math.max(savedStep, targetStep)));
     if (reading && found < 0 && !focus) {
-      window.scrollTo(0, 0);
-      readingAnchor = window.scrollY;
+      scrollport.scrollTo(0, 0);
+      readingAnchor = scrollport.scrollTop;
     }
     else showTarget(found < 0 ? null : target, focus);
   }
@@ -138,8 +143,8 @@ function startDeck(deck: HTMLElement) {
   }
 
   function readingPage() {
-    if (Math.abs(window.scrollY - readingAnchor) < 2) return index;
-    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+    if (Math.abs(scrollport.scrollTop - readingAnchor) < 2) return index;
+    if (scrollport.scrollTop + scrollport.clientHeight >= scrollport.scrollHeight - 2) {
       return pages.length - 1;
     }
     const line = Math.max(0, toolbar.getBoundingClientRect().bottom) + 24;
@@ -160,15 +165,14 @@ function startDeck(deck: HTMLElement) {
     history.scrollRestoration = reading ? "auto" : "manual";
     showTarget(null, true);
   });
-  toc.querySelector("summary")?.addEventListener("click", (event) => {
-    if (!toc.open) return;
-    event.preventDefault();
-    toc.open = false;
-    heading(reading ? readingPage() : index).focus();
-  });
+  function closeTocOutside(target: EventTarget | null) {
+    if (toc.open && target instanceof Node && !toc.contains(target)) toc.open = false;
+  }
+  toc.addEventListener("focusout", (event) => closeTocOutside(event.relatedTarget));
+  document.addEventListener("click", (event) => closeTocOutside(event.target), { capture: true });
   previous.addEventListener("click", () => advance(-1));
   next.addEventListener("click", () => advance(1));
-  window.addEventListener("scroll", () => {
+  scrollport.addEventListener("scroll", () => {
     if (reading) markTocPage(readingPage());
   }, { passive: true });
   window.addEventListener("popstate", () => restore(location.hash, true));
@@ -200,8 +204,9 @@ function startDeck(deck: HTMLElement) {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && toc.open) {
+      event.preventDefault();
       toc.open = false;
-      heading(reading ? readingPage() : index).focus();
+      toc.querySelector("summary")?.focus({ preventScroll: true });
       return;
     }
     if (reading || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
@@ -230,7 +235,6 @@ function startDeck(deck: HTMLElement) {
     if (Math.abs(x) > 55 && Math.abs(x) > Math.abs(y) * 1.7) advance(x < 0 ? 1 : -1);
   }, { passive: true });
 
-  if (!pages.length) return;
   mountDeckWidgets(deck);
   restore(location.hash);
   view.hidden = false;

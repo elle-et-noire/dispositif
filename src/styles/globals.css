@@ -40,14 +40,14 @@
 }
 
 /* Keep the same list mounted while the note scrolls independently above it. */
-[data-page-kind="article"] .article-index-shell {
+[data-article-paper] .article-index-shell {
   position: fixed;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-[data-page-kind="article"] [data-article-index] {
+[data-article-paper] [data-article-index] {
   transform: translateY(var(--article-index-offset, 0px));
 }
 
@@ -58,9 +58,9 @@
    so ::before extends its background past the top and side edges of the
    screen; without it, those edges blur into the colour behind. */
 @media screen {
-  [data-page-kind="article"] .article-index-shell,
-  html[data-page-kind="article"]:not(.cl-multi) header[data-site-header] { filter: blur(3px); }
-  html[data-page-kind="article"]:not(.cl-multi) header[data-site-header]::before {
+  [data-article-paper] .article-index-shell,
+  html[data-article-paper]:not(.cl-multi) header[data-site-header] { filter: blur(3px); }
+  html[data-article-paper]:not(.cl-multi) header[data-site-header]::before {
     position: absolute;
     inset: -12px -12px 0;
     z-index: -1;
@@ -70,7 +70,7 @@
 }
 
 @media print {
-  [data-page-kind="article"] :is(.article-index-shell, .cl-backdrop) { display: none; }
+  :is([data-article-paper], [data-page-kind="slides"]) :is(.article-index-shell, .cl-backdrop) { display: none; }
 }
 
 html,

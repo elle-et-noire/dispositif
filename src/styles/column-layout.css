@@ -42,8 +42,8 @@
 
 .cl-close { display: block; height: 2rem; flex: none; visibility: visible; }
 
-.cl-toggle {
-  display: none;
+.cl-icon-button {
+  display: inline-flex;
   visibility: visible;
   align-self: center;
   align-items: flex-start;
@@ -58,12 +58,13 @@
   cursor: pointer;
 }
 
+.cl-icon-button svg { width: 30px; height: 30px; color: inherit; }
+.cl-icon-button:hover { color: #112b45; }
+.cl-toggle { display: none; }
 .cl-ready .cl-toggle { display: inline-flex; }
-.cl-toggle svg { width: 30px; height: 30px; color: inherit; }
 .cl-toggle-to-single { display: none; }
 .cl-toggle[aria-pressed="true"] .cl-toggle-to-multi { display: none; }
 .cl-toggle[aria-pressed="true"] .cl-toggle-to-single { display: block; }
-.cl-toggle:hover { color: #112b45; }
 
 /* Resolve em/min()/calc() and the gap in CSS, including while the reader is off. */
 .cl-ruler {
@@ -109,8 +110,8 @@
     opacity: 0;
     clip-path: inset(50%);
   }
-  html[data-page-kind="article"],
-  html[data-page-kind="article"] body { overflow: hidden; }
+  html[data-article-paper],
+  html[data-article-paper] body { overflow: hidden; }
 
   /* An element's native transparent track reveals the actual header/backdrop.
      Keep those layers outside this scrollport rather than tinting the canvas. */

@@ -1,0 +1,39 @@
+---
+import { withBase } from "@lib/base";
+import type { TocHeading } from "@lib/toc";
+import Toc from "./Toc.astro";
+
+interface Props {
+  headings: TocHeading[];
+  slides?: boolean;
+}
+
+const { headings, slides = false } = Astro.props;
+---
+
+{/* Tint the list, which globals.css blurs behind the paper. */}
+<div aria-hidden="true" class="cl-backdrop fixed inset-0 z-10 block cursor-pointer bg-[#76ddfc]/15"></div>
+
+<div class="cl-article-scrollport" tabindex="0" role="region" aria-label="記事本文">
+  {/* The close button provides the same action for keyboard and screen reader users. */}
+  <a href={withBase()} data-astro-prefetch="hover" tabindex="-1" aria-hidden="true" class="cl-dismiss block cursor-pointer"></a>
+  <article class="cl-article prose relative z-20 mx-auto mt-8 flex w-[calc(100%-1rem)] max-w-[68rem] flex-col">
+    <div class="cl-layout grid min-w-0 grid-cols-1">
+      <aside class="cl-sidebar">
+        <div class="cl-sidebar-stack">
+          <div class="cl-toolbar not-prose">
+            <slot name="toolbar" />
+            <Toc headings={headings} variant="mobile" slides={slides} />
+            <a href={withBase()} data-astro-prefetch="hover" aria-label="記事を閉じて一覧へ戻る" class="cl-close">
+              <span class="batsu" aria-hidden="true"></span>
+            </a>
+          </div>
+          <div class="cl-toc hidden md:flex">
+            <Toc headings={headings} variant="sidebar" slides={slides} />
+          </div>
+        </div>
+      </aside>
+      <slot />
+    </div>
+  </article>
+</div>

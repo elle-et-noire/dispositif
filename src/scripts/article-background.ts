@@ -24,7 +24,9 @@ document.addEventListener("keydown", (event) => {
 // scrollport does not scroll, and column-layout.ts moves the text instead.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Home" && event.key !== "End") return;
-  const scroller = isArticle() ? document.querySelector<HTMLElement>(".cl-article-scrollport") : indexScrollport();
+  const scroller = document.documentElement.hasAttribute("data-article-paper")
+    ? document.querySelector<HTMLElement>(".cl-article-scrollport")
+    : indexScrollport();
   if (scroller) scroller.scrollTop = scroller.scrollTop;
 });
 document.addEventListener("focusout", (event) => {

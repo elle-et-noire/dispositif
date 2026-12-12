@@ -90,6 +90,9 @@ for (const [name, engine] of engines) {
     assert.ok(count > 1);
 
     await page.getByRole("button", { name: "通読する" }).click();
+    await page.getByRole("region", { name: "記事本文" }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "記事を閉じて一覧へ戻る" }).isVisible(), true);
+    assert.equal(await page.locator(".cl-backdrop").isVisible(), true);
     assert.equal(await page.locator("[data-slide-step]:visible").count(), count);
     assert.equal(new URL(page.url()).hash, "#young");
     await page.getByRole("button", { name: "スライドに戻る" }).click();
@@ -115,7 +118,7 @@ for (const [name, engine] of engines) {
     assert.equal(await page.evaluate(() => document.activeElement.id), "definition");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator("summary").filter({ hasText: /^目次$/ }).click();
+    await page.getByLabel("目次を開閉").click();
     const youngLink = toc.getByRole("link", { name: "Young図形を育てる" });
     await youngLink.click();
     assert.equal(await toc.isVisible(), false);
@@ -123,5 +126,8 @@ for (const [name, engine] of engines) {
     const heading = await page.getByRole("heading", { name: "Young図形を育てる" }).boundingBox();
     const toggle = await page.getByRole("button", { name: "スライドに戻る" }).boundingBox();
     assert.ok(heading && toggle && heading.y >= toggle.y + toggle.height);
+
+    await page.getByRole("link", { name: "記事を閉じて一覧へ戻る" }).press("Enter");
+    await page.waitForURL(BASE_URL);
   });
 }

@@ -1,7 +1,12 @@
 ---
-import SlideLayout from "@layouts/SlideLayout.astro";
-import SlideTocList from "@components/SlideTocList.astro";
+import Layout from "@layouts/Layout.astro";
+import ArticlePaper from "@components/ArticlePaper.astro";
+import ChevronRight from "../../icons/chevron-right.svg";
+import PresentationIcon from "../../icons/presentation.svg";
+import SingleColumnIcon from "../../icons/single-column.svg";
+import "@styles/slides.css";
 import { getAllDecks, renderDeck, type Deck } from "@lib/slides";
+import type { TocHeading } from "@lib/toc";
 
 export function getStaticPaths() {
   return getAllDecks().map((deck) => ({ params: { slug: deck.slug }, props: { deck } }));
@@ -13,36 +18,28 @@ interface Props {
 
 const { deck } = Astro.props;
 const { html, css, headings } = await renderDeck(deck);
+const tocHeadings: TocHeading[] = headings.map(({ id, title, chapter }) => ({ id, text: title, level: chapter ? 2 : 3 }));
 ---
 
-<SlideLayout title={deck.data.title}>
+<Layout title={`${deck.data.title} | Dispositif`} slides>
   <style slot="head" is:inline set:html={css}></style>
-  <main class="deck" data-deck-slug={deck.slug}>
-    <div class="deck-frame">
-      <div class="deck-toolbar">
-        <details class="deck-toc">
-          <summary>目次</summary>
-          <nav aria-label="目次" class="toc toc-scrollable" data-slide-toc>
-            <SlideTocList headings={headings} />
-          </nav>
-        </details>
-        <button type="button" data-slide-view hidden>通読する</button>
+  <div class="deck" data-deck-slug={deck.slug}>
+    <ArticlePaper headings={tocHeadings} slides>
+      <button slot="toolbar" type="button" class="cl-icon-button" data-slide-view-toggle aria-label="スライドに戻る" hidden>
+        <PresentationIcon class="deck-to-present" aria-hidden="true" />
+        <SingleColumnIcon class="deck-to-read" aria-hidden="true" />
+      </button>
+      <div class="cl-reader deck-content font-noto-sans">
+        <div class="post" set:html={html} />
       </div>
-      <article class="deck-content post prose" aria-label={deck.data.title} set:html={html} />
-      <nav aria-label="目次" class="deck-sidebar toc-sidebar" data-slide-toc>
-        <h2 class="toc-sidebar-title">目次</h2>
-        <div class="toc toc-scrollable toc-sidebar-scroll">
-          <SlideTocList headings={headings} />
-        </div>
-      </nav>
-    </div>
+    </ArticlePaper>
     <nav class="deck-controls" data-slide-controls aria-label="ページ送り" hidden>
-      <button type="button" data-slide-prev><span aria-hidden="true">←</span> <span>前へ</span></button>
+      <button type="button" class="cl-icon-button" data-slide-prev aria-label="前へ"><ChevronRight aria-hidden="true" /></button>
       <output aria-label="現在位置"></output>
-      <button type="button" data-slide-next><span>次へ</span> <span aria-hidden="true">→</span></button>
+      <button type="button" class="cl-icon-button" data-slide-next aria-label="次へ"><ChevronRight aria-hidden="true" /></button>
     </nav>
-  </main>
-</SlideLayout>
+  </div>
+</Layout>
 
 <script>
   import "../../scripts/slides";
