@@ -44,6 +44,8 @@
 }
 
 @media screen {
+  main:has(> .deck[data-slide-view="present"]) > [data-site-header] { display: none; }
+
   .deck[data-slide-view="present"] {
     --deck-gutter: clamp(2.75rem, 4.5vw, 4rem);
     position: fixed;
