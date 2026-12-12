@@ -32,12 +32,12 @@ const tocHeadings: TocHeading[] = headings.map(({ id, title, chapter }) => ({ id
       <div class="cl-reader deck-content font-noto-sans">
         <div class="post" set:html={html} />
       </div>
+      <nav slot="footer" class="deck-controls not-prose" data-slide-controls aria-label="ページ送り" hidden>
+        <button type="button" class="cl-icon-button" data-slide-prev aria-label="前へ"><ChevronRight aria-hidden="true" /></button>
+        <output aria-label="現在位置"></output>
+        <button type="button" class="cl-icon-button" data-slide-next aria-label="次へ"><ChevronRight aria-hidden="true" /></button>
+      </nav>
     </ArticlePaper>
-    <nav class="deck-controls" data-slide-controls aria-label="ページ送り" hidden>
-      <button type="button" class="cl-icon-button" data-slide-prev aria-label="前へ"><ChevronRight aria-hidden="true" /></button>
-      <output aria-label="現在位置"></output>
-      <button type="button" class="cl-icon-button" data-slide-next aria-label="次へ"><ChevronRight aria-hidden="true" /></button>
-    </nav>
   </div>
 </Layout>
 

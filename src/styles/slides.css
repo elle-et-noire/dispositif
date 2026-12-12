@@ -44,37 +44,24 @@
 }
 
 @media screen {
-  [data-page-kind="slides"]:not([data-article-paper]) main { padding-bottom: 0; }
-  [data-page-kind="slides"]:not([data-article-paper]) .article-index-shell { display: none; }
-  [data-page-kind="slides"]:not([data-article-paper]) [data-site-header] { position: relative; }
-
-  .deck[data-slide-view="present"] {
-    width: min(100% - 1rem, 76rem);
-    margin: .5rem auto 1rem;
-  }
-  [data-slide-view="present"] .cl-article-scrollport {
-    position: static;
-    display: block;
-    overflow: visible;
-  }
-  [data-slide-view="present"] :is(.cl-backdrop, .cl-dismiss, .cl-close, .cl-toc) { display: none; }
+  [data-slide-view="present"] .cl-toc { display: none; }
   [data-slide-view="present"] .cl-article {
-    z-index: auto;
-    width: auto;
+    align-self: stretch;
     max-width: none;
-    margin: 0;
-    background: transparent;
-    box-shadow: none;
+    margin-bottom: 1.5rem;
   }
-  [data-slide-view="present"] .cl-layout { display: block; margin: 0; }
+  [data-slide-view="present"] :is(.cl-layout, .deck-content, .deck-content > .post) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  [data-slide-view="present"] .cl-layout { margin: 0; }
   [data-slide-view="present"] .cl-mobile-toc { display: block; }
-  [data-slide-view="present"] .cl-toolbar { padding-top: 0; margin-bottom: .35rem; }
+  [data-slide-view="present"] .cl-toolbar { padding: .25rem .75rem; }
   [data-slide-view="present"] .slide {
+    flex: 1;
     padding: clamp(1rem, 3.7vw, 3.2rem);
     margin: 0;
-    background: var(--note-surface);
-    border-radius: var(--note-radius);
-    box-shadow: var(--note-shadow);
     font-size: clamp(1.05rem, 2vw, 1.54rem);
     line-height: 1.65;
   }
@@ -93,7 +80,6 @@
   [data-slide-view="present"] .slide > p,
   [data-slide-view="present"] .slide [data-slide-step] > p { margin-block: .6em; }
   [data-slide-view="present"] .slide .scrollable > mjx-container[display="true"] { margin-block: .5em; }
-  [data-slide-view="present"] .deck-content :is([data-slide], .slide [id]) { scroll-margin-block-start: 1rem; }
 }
 
 .deck-controls {
@@ -104,8 +90,9 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: .4rem;
-  padding: .25rem 0;
-  background: var(--site-background);
+  padding: .25rem .75rem;
+  border-radius: 0 0 var(--note-radius) var(--note-radius);
+  background: var(--note-surface);
 }
 
 .deck-controls .cl-icon-button {
@@ -228,14 +215,10 @@
 }
 
 @media screen and (min-width: 58rem) and (min-height: 32rem) and (orientation: landscape) {
-  .deck[data-slide-view="present"] {
-    width: min(100% - 2rem, 76rem, calc((100svh - 12rem) * 16 / 9));
-  }
   [data-slide-view="present"] .slide {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: calc(100svh - 12rem);
     font-size: clamp(1.125rem, min(1.9vw, 3.1vh), 1.6rem);
   }
   [data-slide-view="present"] .slide h1, [data-slide-view="present"] .slide h2 {

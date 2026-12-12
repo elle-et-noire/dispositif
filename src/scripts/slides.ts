@@ -73,8 +73,6 @@ function startDeck(deck: HTMLElement) {
       + (steps[index].length ? ` · 段階 ${step} / ${steps[index].length}` : "");
     controls.hidden = reading;
     view.setAttribute("aria-label", reading ? "スライドに戻る" : "通読する");
-    scrollport.tabIndex = reading ? 0 : -1;
-    document.documentElement.toggleAttribute("data-article-paper", reading);
     deck.dataset.slideView = reading ? "read" : "present";
     scrollableMath();
     deck.dispatchEvent(new Event("slides:change"));
@@ -95,7 +93,7 @@ function startDeck(deck: HTMLElement) {
       if (destination === heading(0)) scrollport.scrollTo(0, 0);
       else destination.scrollIntoView({ block: "start", inline: "nearest" });
       readingAnchor = scrollport.scrollTop;
-    } else if (destination === heading()) window.scrollTo(0, 0);
+    } else if (destination === heading()) scrollport.scrollTo(0, 0);
     else destination.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (focus) {
       if (destination.tabIndex < 0) destination.tabIndex = -1;

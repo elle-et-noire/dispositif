@@ -5,18 +5,24 @@ import { BASE_URL, engines, launch } from "./browser.mjs";
 const deck = new URL("slides/symmetric-polynomial/", BASE_URL).href;
 
 for (const [name, engine] of engines) {
-  test(`${name}: 記事一覧からスライドを開き、ページを送って一覧へ戻れる`, async (t) => {
+  test(`${name}: 画面いっぱいのスライドを送り、背景をクリックして一覧へ戻れる`, async (t) => {
     const browser = await launch(engine);
     t.after(() => browser.close());
-    const page = await browser.newPage();
-    await page.goto(BASE_URL);
-    const card = page.locator(`[data-article-index] a[href="${new URL(deck).pathname}"]`);
-    await card.press("Enter");
-    await page.getByRole("button", { name: "次へ" }).click();
-    await page.getByRole("button", { name: "x = 1" }).waitFor();
-    await page.getByRole("link", { name: "記事一覧" }).click();
-    await card.waitFor();
-    assert.equal(page.url(), BASE_URL);
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const page = await browser.newPage({ viewport });
+      await page.goto(BASE_URL);
+      const card = page.locator(`[data-article-index] a[href="${new URL(deck).pathname}"]`);
+      await card.press("Enter");
+      await page.getByRole("button", { name: "次へ" }).waitFor();
+      const paper = await page.getByRole("region", { name: "記事本文" }).getByRole("article").boundingBox();
+      assert.ok(paper && paper.width > viewport.width * 0.9 && paper.height > viewport.height * 0.9);
+      await page.getByRole("button", { name: "次へ" }).click();
+      await page.getByRole("button", { name: "x = 1" }).waitFor();
+      await page.mouse.click(viewport.width / 2, paper.y / 2);
+      await page.waitForURL(BASE_URL);
+      await card.waitFor();
+      await page.close();
+    }
   });
 
   test(`${name}: 式参照で非表示の段階が開き、ブラウザー履歴で元のページへ戻る`, async (t) => {
