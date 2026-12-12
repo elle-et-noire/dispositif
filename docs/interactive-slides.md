@@ -2,7 +2,7 @@
 
 ## 記事一覧
 
-[記事一覧](../src/components/ArticleIndex.astro)は、[`lib/post.ts`](../lib/post.ts) が読む通常の記事と [`lib/slides.ts`](../lib/slides.ts) が読むスライド形式の記事を、同じ[記事カード](../src/components/PostCard.astro)で表示します。両形式で同じslugを使えるため、リンク先は形式とslugから決めます。`/slides/` へのアクセスは記事一覧に転送します。
+[記事一覧](../src/components/ArticleIndex.astro)は、[`lib/post.ts`](../lib/post.ts) が読む通常の記事と [`lib/slides.ts`](../lib/slides.ts) が読むスライド形式の記事を、同じ[記事カード](../src/components/PostCard.astro)で表示します。両形式で同じslugを使えるため、リンク先は形式とslugから決めます。
 
 通常の記事は同じ文書内で開くため、一覧で数式フォントを先読みします。スライド形式の記事は専用のレイアウトへ通常のページ遷移で移るため、一覧では本文を変換せず、記事用のフォント先読みからも外します。
 
