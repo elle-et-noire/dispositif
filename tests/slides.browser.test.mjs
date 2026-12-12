@@ -106,5 +106,22 @@ for (const [name, engine] of engines) {
     await page.getByRole("button", { name: "通読する" }).click();
     await page.getByRole("button", { name: "スライドに戻る" }).click();
     assert.equal(await page.locator("[data-slide]:visible").getAttribute("data-slide"), "summary");
+
+    await page.goto(`${deck}?view=read`);
+    const toc = page.getByRole("navigation", { name: "目次", exact: true });
+    const definition = toc.getByRole("link", { name: "どの置換でも式が保たれる" });
+    await definition.click();
+    assert.equal(await definition.getAttribute("aria-current"), "location");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "definition");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator("summary").filter({ hasText: /^目次$/ }).click();
+    const youngLink = toc.getByRole("link", { name: "Young図形を育てる" });
+    await youngLink.click();
+    assert.equal(await toc.isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "young");
+    const heading = await page.getByRole("heading", { name: "Young図形を育てる" }).boundingBox();
+    const toggle = await page.getByRole("button", { name: "スライドに戻る" }).boundingBox();
+    assert.ok(heading && toggle && heading.y >= toggle.y + toggle.height);
   });
 }

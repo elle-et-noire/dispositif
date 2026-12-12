@@ -25,5 +25,5 @@ export function renderWidget(slug: string, name: string, yaml: string): string {
     throw new Error("図の設定は YAML のマッピングで指定してください。");
   }
   const { config, html } = definitions[`${path}.widget.ts`].build(data);
-  return `<figure class="slide-widget widget-${name}" data-slide-widget="${attribute(client)}" data-widget-config="${attribute(JSON.stringify(config) ?? "null")}">${html}</figure>`;
+  return `<figure class="slide-widget not-prose widget-${name}" data-slide-widget="${attribute(client)}" data-widget-config="${attribute(JSON.stringify(config) ?? "null")}">${html}</figure>`;
 }

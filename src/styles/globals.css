@@ -14,9 +14,12 @@
 :root {
   color: #171717;
   font-family: var(--font-sans);
+  --site-background: #a0bac8;
   --note-surface: #f8f8f8;
   --note-radius: 0.5rem;
   --note-shadow: 0 0 3px 0 rgb(128 128 128 / 50%);
+  --note-ink: #101828;
+  --note-accent: #324e73;
 }
 
 @media screen {
@@ -375,9 +378,9 @@ body {
   @apply text-[#324e73];
 }
 
-.is-active-li > .toc-link {
-  @apply text-[#324e73];
-  border-inline-start-color: #324e73;
+:is(.is-active-li > .toc-link, .toc-link[aria-current="location"]) {
+  color: var(--note-accent);
+  border-inline-start-color: var(--note-accent);
 }
 
 .cl-multi .is-active-li > .toc-link {
@@ -411,9 +414,14 @@ body {
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
+.article-title {
+  @apply mb-1 text-lg font-semibold sm:text-3xl md:mb-3 md:text-4xl;
+  color: var(--note-ink);
+}
+
 .post {
   min-width: 0;
-  color: #101828;
+  color: var(--note-ink);
   overflow-wrap: anywhere;
   text-autospace: normal;
 }
@@ -431,16 +439,19 @@ body {
 }
 
 .post a:hover {
-  color: #324e73;
+  color: var(--note-accent);
   text-decoration: none;
 }
 
 .post h2 {
-  @apply border-l-4 border-l-[#324e73] py-0.5 pl-2 text-base font-bold text-[#324e73] sm:py-1 sm:pl-4 sm:text-2xl;
+  @apply border-l-4 py-0.5 pl-2 text-base font-bold sm:py-1 sm:pl-4 sm:text-2xl;
+  border-left-color: var(--note-accent);
+  color: var(--note-accent);
 }
 
 .post h3 {
-  @apply text-base font-bold text-[#324e73] sm:text-xl;
+  @apply text-base font-bold sm:text-xl;
+  color: var(--note-accent);
 }
 
 .post p {

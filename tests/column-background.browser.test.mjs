@@ -123,6 +123,7 @@ test("先頭と末尾だけ丸角にし、紙面操作・文字選択・段組�
   try {
     await storeColumns(page, "multi");
     await page.goto(ARTICLE_URL);
+    await waitForColumnLayout(page);
     await page.waitForSelector(".cl-slot");
     await page.evaluate(() => document.fonts.ready);
     // The paper spans the whole article and the window cuts it, so only the

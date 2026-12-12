@@ -17,8 +17,9 @@ function startDeck(deck: HTMLElement) {
   const article = deck.querySelector("article")!;
   const pages = [...article.querySelectorAll<HTMLElement>(":scope > [data-slide]")];
   const steps = pages.map((page) => [...page.querySelectorAll<HTMLElement>(":scope > [data-slide-step]")]);
+  const toolbar = deck.querySelector<HTMLElement>(".deck-toolbar")!;
   const toc = deck.querySelector<HTMLDetailsElement>(".deck-toc")!;
-  const tocLinks = [...toc.querySelectorAll("a")];
+  const tocLists = [...deck.querySelectorAll("[data-slide-toc]")].map((nav) => nav.querySelectorAll("a"));
   const controls = deck.querySelector<HTMLElement>("[data-slide-controls]")!;
   const previous = controls.querySelector<HTMLButtonElement>("[data-slide-prev]")!;
   const next = controls.querySelector<HTMLButtonElement>("[data-slide-next]")!;
@@ -28,6 +29,7 @@ function startDeck(deck: HTMLElement) {
   let readingAnchor = 0;
   let index = 0;
   let step = 0;
+  let tocIndex = -1;
 
   const heading = (page = index) => pages[page].querySelector<HTMLElement>("[data-slide-heading]") ?? pages[page];
   const hashFor = (page: number) => "#" + encodeURIComponent(pages[page].dataset.slide!);
@@ -45,6 +47,15 @@ function startDeck(deck: HTMLElement) {
     }
   };
 
+  function markTocPage(page: number) {
+    if (page === tocIndex) return;
+    for (const links of tocLists) {
+      links[tocIndex]?.removeAttribute("aria-current");
+      links[page]?.setAttribute("aria-current", "location");
+    }
+    tocIndex = page;
+  }
+
   function apply(page: number, reveal: number) {
     index = page;
     step = reveal;
@@ -52,9 +63,8 @@ function startDeck(deck: HTMLElement) {
       section.hidden = !reading && i !== index;
       section.dataset.slideProgress = String(reading ? steps[i].length : i === index ? step : 0);
       for (const [j, block] of steps[i].entries()) block.hidden = !reading && j >= step;
-      if (i === index) tocLinks[i].setAttribute("aria-current", "location");
-      else tocLinks[i].removeAttribute("aria-current");
     }
+    markTocPage(index);
     previous.setAttribute("aria-disabled", String(index === 0 && step === 0));
     next.setAttribute("aria-disabled", String(index === pages.length - 1 && step === steps[index].length));
     position.value = `${index + 1} / ${pages.length}`
@@ -132,7 +142,7 @@ function startDeck(deck: HTMLElement) {
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
       return pages.length - 1;
     }
-    const line = Math.min(window.innerHeight / 3, 150);
+    const line = Math.max(0, toolbar.getBoundingClientRect().bottom) + 24;
     const checked = pages.findLastIndex((page) => page.getBoundingClientRect().top <= line);
     return checked < 0 ? 0 : checked;
   }
@@ -140,6 +150,7 @@ function startDeck(deck: HTMLElement) {
   view.addEventListener("click", () => {
     const page = reading ? readingPage() : index;
     reading = !reading;
+    toc.open = false;
     const url = new URL(location.href);
     if (reading) url.searchParams.set("view", "read");
     else url.searchParams.delete("view");
@@ -157,6 +168,9 @@ function startDeck(deck: HTMLElement) {
   });
   previous.addEventListener("click", () => advance(-1));
   next.addEventListener("click", () => advance(1));
+  window.addEventListener("scroll", () => {
+    if (reading) markTocPage(readingPage());
+  }, { passive: true });
   window.addEventListener("popstate", () => restore(location.hash, true));
   // Setting location.hash and browser fragment traversal also work for links outside the deck.
   window.addEventListener("hashchange", () => {

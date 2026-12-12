@@ -1,5 +1,8 @@
 ---
 import { withBase } from "@lib/base";
+import SiteHeader from "@components/SiteHeader.astro";
+import "@fontsource-variable/nunito";
+import "@styles/globals.css";
 import "@styles/slides.css";
 
 interface Props {
@@ -10,7 +13,7 @@ const { title } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="antialiased">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,11 +22,8 @@ const { title } = Astro.props;
     <title>{title} | Dispositif</title>
     <slot name="head" />
   </head>
-  <body>
-    <header class="slides-header">
-      <span class="slides-brand">Dispositif</span>
-      <a href={withBase()}>記事一覧</a>
-    </header>
+  <body class="slide-document">
+    <SiteHeader />
     <slot />
   </body>
 </html>

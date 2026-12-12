@@ -5,6 +5,7 @@ import "@styles/globals.css";
 import "@styles/column-layout.css";
 import { withBase } from "@lib/base";
 import Toc from "@components/Toc.astro";
+import SiteHeader from "@components/SiteHeader.astro";
 import ArticleIndex from "@components/ArticleIndex.astro";
 import type { Heading } from "@lib/toc";
 
@@ -206,11 +207,10 @@ const {
     <slot name="head" />
   </head>
   <body>
-    <main class="min-h-svh bg-[#a0bac8] pb-12">
-      <header data-site-header class:list={["fixed inset-x-0 top-0 z-0 w-full bg-[#f8f8f8] pb-2 pt-4 text-center font-system text-lg text-[#112b45] underline decoration-yellow-300 decoration-4 underline-offset-[12px] shadow-[0_1px_1px_1px_rgba(0,0,0,0.3)] md:text-2xl", { "site-header--toc": headings.length > 0 }]}>
-        <a href={withBase()} class="site-article-index text-inherit decoration-inherit">記事一覧</a>
+    <main class="min-h-svh bg-(--site-background) pb-12">
+      <SiteHeader fixed toc={headings.length > 0}>
         <Toc headings={headings} />
-      </header>
+      </SiteHeader>
       <div class="article-index-shell" inert={article} aria-hidden={article ? "true" : undefined} tabindex={article ? undefined : 0} role={article ? undefined : "region"} aria-label={article ? undefined : "記事一覧"}>
         <ArticleIndex />
       </div>
