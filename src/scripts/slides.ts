@@ -1,3 +1,5 @@
+import { mountDeckWidgets } from "./slide-widgets";
+
 const interactive = [
   "a[href]", "button", "input", "select", "textarea", "summary", "label",
   "[contenteditable]", "[data-slide-widget]", "[data-no-slide-nav]", ".scrollable[tabindex]",
@@ -168,6 +170,7 @@ function startDeck(deck: HTMLElement) {
   }, { passive: true });
 
   if (!pages.length) return;
+  mountDeckWidgets(deck);
   restore(location.hash);
   controls.hidden = false;
   history.scrollRestoration = "manual";

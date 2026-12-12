@@ -10,6 +10,7 @@ import type { Element, ElementContent, Root } from "hast";
 import { getAllSlugs, parseFrontmatter } from "./post";
 import { preprocessMarkdown } from "./preprocess";
 import { renderMarkdown } from "./convert";
+import { renderWidget } from "./slide-widgets";
 
 const directory = "slides";
 const parser = unified().use(remarkParse).use(remarkGfm);
@@ -29,7 +30,9 @@ export function getAllDecks() {
     const previous = seen.get(slug);
     if (previous) throw new Error(`${previous} と ${file} の slug が重複しています。`);
     seen.set(slug, file);
-    const { content, data } = matter(readFileSync(file, "utf8"));
+    const raw = readFileSync(file, "utf8");
+    if (!/^\uFEFF?---[ \t]*\r?\n/.test(raw)) throw new Error(`${file}: YAML の frontmatter を指定してください。`);
+    const { content, data } = matter(raw);
     return { slug, file, content, data: parseFrontmatter(file, data) };
   }).sort((a, b) => b.data.publish.localeCompare(a.data.publish) || a.slug.localeCompare(b.slug));
 }
@@ -45,7 +48,7 @@ export async function renderDeck(deck: Deck) {
   try {
     const source = deck.content.replace(/\r\n/g, "\n");
     const prepared = preprocessMarkdown(source, true);
-    prepared.processible = markStructure(prepared.processible, source.split("\n"));
+    prepared.processible = markStructure(prepared.processible, source.split("\n"), deck.slug);
     const { html, css } = await renderMarkdown(prepared, (tree, math) => {
       assemblePages(tree, headings, prepared.mathexprs, math);
     });
@@ -56,9 +59,10 @@ export async function renderDeck(deck: Deck) {
 }
 
 // 数式を退避した本文を Markdown として読む。引用・リスト・コードの内部は境界にしない。
-function markStructure(source: string, original: string[]): string {
+function markStructure(source: string, original: string[], slug: string): string {
   const lines = source.split("\n");
   const edits = new Map<number, string>();
+  const removed = new Set<number>();
   const tree = parser.parse(source);
   let step: number | undefined;
   const mark = (line: number, name: string) => edits.set(line, `<div data-deck-marker="${name}"></div>`);
@@ -96,13 +100,18 @@ function markStructure(source: string, original: string[]): string {
       if (line === end.line - 1 || !closing?.test(lines[end.line - 1])) {
         throw new Error(`本文 ${start.line} 行目の widget フェンスが閉じていません。`);
       }
-      throw new Error(`本文 ${start.line} 行目の図「${node.meta ?? ""}」は未定義です。`);
+      try {
+        edits.set(line, renderWidget(slug, node.meta ?? "", node.value));
+        for (let i = line + 1; i < end.line; i++) removed.add(i);
+      } catch (cause) {
+        throw new Error(`本文 ${start.line} 行目の widget: ${cause instanceof Error ? cause.message : String(cause)}`, { cause });
+      }
     }
   }
   if (step !== undefined) throw new Error(`本文 ${step} 行目の step が閉じていません。`);
   return lines.flatMap((line, i) => {
     const edit = edits.get(i);
-    return edit ? ["", edit, ""] : line;
+    return edit ? ["", edit, ""] : removed.has(i) ? [] : line;
   }).join("\n");
 }
 
@@ -136,18 +145,19 @@ function assemblePages(tree: Root, headings: SlideHeading[], tex: string[], math
   visit(tree, "element", (node) => {
     if (typeof node.properties.id === "string") used.add(node.properties.id);
   });
-  for (const heading of headingsByPage) {
-    if (!heading) continue;
+  visit(tree, "element", (heading) => {
+    if (!/^h[1-6]$/.test(heading.tagName)) return;
     const tail = heading.children.at(-1);
-    if (tail?.type !== "text") continue;
+    if (tail?.type !== "text") return;
     const match = /\s*\{#([\p{L}\p{N}_][\p{L}\p{N}_.:-]*)\}\s*$/u.exec(tail.value);
-    if (!match) continue;
+    if (!match) return;
     const id = match[1];
     if (used.has(id)) throw new Error(`見出し「${headingText(heading, tex)}」の ID「${id}」が重複しています。`);
     used.add(id);
     tail.value = tail.value.slice(0, match.index);
+    heading.properties.id = id;
     explicit.set(heading, id);
-  }
+  });
 
   const slugger = new GithubSlugger();
   tree.children = pages.map((nodes, index) => {

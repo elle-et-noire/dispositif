@@ -154,7 +154,7 @@ export function preprocessMarkdown(text: string, slides = false): Preprocessed {
       return `<inmath${ord++}/>` + newlines(match);
     });
   if (slides) {
-    const delimiter = /(?<!\\)(?:\$|\\[()[\]]|\\(?:begin|end)\{)/.exec(processible);
+    const delimiter = /(?<!\\)(?:\$|\\[()[\]]|\\(?:begin|end|eqref|ref)\{)/.exec(processible);
     if (delimiter) {
       const line = processible.slice(0, delimiter.index).split("\n").length;
       throw new Error(`本文 ${line} 行目の数式の区切りを確認してください。`);

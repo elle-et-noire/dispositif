@@ -12,7 +12,7 @@ const decks = getAllDecks();
     <ul>
       {decks.map(({ slug, data }) => (
         <li>
-          <a href={withBase(`slides/${slug}/`)}>{data.title}</a>
+          <a href={withBase(`slides/${encodeURIComponent(slug)}/`)}>{data.title}</a>
           <time datetime={data.publish}>{data.publish}</time>
         </li>
       ))}

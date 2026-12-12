@@ -61,3 +61,85 @@ a { color: #125e69; text-underline-offset: .22em; }
 }
 .deck button[aria-disabled="true"] { opacity: .57; cursor: default; }
 .deck [aria-current="location"] { font-weight: 750; }
+
+.slide-widget {
+  margin: .85em 0;
+  padding: clamp(.75rem, 2.5vw, 1.45rem);
+  border: 1px solid #afc5c8;
+  border-radius: .7rem;
+  background: #eff6f4;
+}
+.slide-widget figcaption { font-weight: 750; color: #185358; margin-bottom: .5em; }
+.permutation-values, .widget-actions, .permutation-results {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45em .65em;
+}
+.permutation-values button, .variable-static, .permutation-terms span {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.variable-static { padding-inline: .7em; }
+.variable-enhanced { display: none; }
+.permutation-values button[aria-pressed="true"] {
+  background: #174e57;
+  border-color: #174e57;
+  color: white;
+  box-shadow: inset 0 -4px 0 #afdddd;
+}
+.permutation-values button[data-exchanged] { border-width: 2px; }
+.permutation-results {
+  align-items: stretch;
+  margin-block-start: .65em;
+}
+.permutation-terms {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
+  gap: .35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.permutation-terms li, .widget-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: .15em .5em;
+  padding: .3em .5em;
+  border-radius: .25rem;
+}
+.permutation-terms li { background: #fffefa; }
+.permutation-terms li:has([data-changed]:not([hidden])) { background: #f9e7d0; color: #74430f; }
+.permutation-terms small, .widget-total small { flex-basis: 100%; text-align: center; }
+.widget-total { margin: 0; color: #164d57; background: #d6eae5; }
+.widget-total strong { font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.widget-actions { margin-top: .5em; font-size: .76em; }
+.widget-actions p { flex: 1 1 12em; margin: 0; }
+.young-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+  gap: .65em 1.1em;
+  align-items: start;
+}
+.young-figure svg {
+  display: block;
+  width: 100%;
+  max-width: 18em;
+  margin-bottom: .55em;
+  background: #fffefa;
+  border-radius: .3rem;
+  padding: .5em;
+}
+.young-figure rect { fill: #377579; stroke: #1a5057; }
+.young-total { justify-content: flex-start; gap: .3em .8em; }
+.young-row {
+  display: grid;
+  grid-template-columns: minmax(3.5em, 1fr) 2ch auto auto;
+  align-items: center;
+  gap: .4em;
+  margin-bottom: .2em;
+  font-size: .83em;
+}
+.young-row button { width: 48px; padding-inline: 0; }
