@@ -50,6 +50,13 @@ function readPage(file) {
         if (["h2", "h3"].includes(heading.tagName) && heading.properties.id) headingIds.add(heading.properties.id);
       });
     }
+    if (properties.dataDeckSlug !== undefined) {
+      visit(node, "element", ({ properties }) => {
+        if ((properties.dataSlideHeading !== undefined || properties.dataSlide !== undefined) && properties.id) {
+          headingIds.add(properties.id);
+        }
+      });
+    }
     if (node.tagName === "a" && properties.className?.includes("toc-link")) tocLinks.push(properties.href);
     if (typeof properties.id === "string") ids.set(properties.id, (ids.get(properties.id) ?? 0) + 1);
     if (node.tagName === "a" && typeof properties.name === "string") names.add(properties.name);

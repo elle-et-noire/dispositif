@@ -1,0 +1,21 @@
+---
+import { withBase } from "@lib/base";
+
+interface Props {
+  fixed?: boolean;
+  toc?: boolean;
+}
+
+const { fixed = false, toc = false } = Astro.props;
+---
+
+<header
+  data-site-header
+  class:list={[
+    "w-full bg-(--note-surface) pb-2 pt-4 text-center font-system text-lg text-[#112b45] underline decoration-yellow-300 decoration-4 underline-offset-[12px] shadow-[0_1px_1px_1px_rgba(0,0,0,0.3)] md:text-2xl",
+    { "fixed inset-x-0 top-0 z-0": fixed, "site-header--toc": toc },
+  ]}
+>
+  <a href={withBase()} class="site-article-index text-inherit decoration-inherit">記事一覧</a>
+  <slot />
+</header>

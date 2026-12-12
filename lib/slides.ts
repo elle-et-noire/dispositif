@@ -37,7 +37,7 @@ export function getAllDecks() {
 }
 
 export type Deck = ReturnType<typeof getAllDecks>[number];
-type SlideHeading = { id: string; title: string; chapter: boolean };
+export type SlideHeading = { id: string; title: string; chapter: boolean };
 
 const element = (tagName: string, properties: Element["properties"], children: ElementContent[] = []): Element =>
   ({ type: "element", tagName, properties, children });
@@ -172,7 +172,13 @@ function assemblePages(tree: Root, headings: SlideHeading[], tex: string[], math
     }
     const chapter = heading?.tagName === "h1";
     headings.push({ id, title, chapter });
-    if (heading) Object.assign(heading.properties, { id, tabIndex: -1, dataSlideHeading: "" });
+    if (heading) {
+      Object.assign(heading.properties, { id, tabIndex: -1, dataSlideHeading: "" });
+      if (index === 0 && chapter) {
+        const classes = heading.properties.className;
+        heading.properties.className = Array.isArray(classes) ? [...classes, "article-title"] : ["article-title"];
+      }
+    }
     return element("section", {
       dataSlide: id,
       className: ["slide", ...(chapter ? ["slide-chapter"] : [])],
