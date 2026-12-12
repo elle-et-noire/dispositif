@@ -19,6 +19,7 @@ for (const [name, engine] of engines) {
       const next = page.getByRole("button", { name: "次へ" });
       const scroller = page.getByRole("region", { name: "記事本文" });
       await next.waitFor();
+      assert.equal(await page.getByRole("link", { name: "記事一覧", exact: true }).isVisible(), false);
       const paper = await scroller.getByRole("article").boundingBox();
       const [left, right] = await Promise.all([previous.boundingBox(), next.boundingBox()]);
       assert.ok(paper && left && right);
@@ -54,6 +55,7 @@ for (const [name, engine] of engines) {
       await page.mouse.click(left.x + left.width / 2, paper.y);
       await page.waitForURL(BASE_URL);
       await card.waitFor();
+      assert.equal(await page.getByRole("link", { name: "記事一覧", exact: true }).isVisible(), true);
       await page.close();
     }
   });
@@ -130,6 +132,7 @@ for (const [name, engine] of engines) {
 
     await page.getByRole("button", { name: "通読する" }).click();
     await page.getByRole("region", { name: "記事本文" }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "記事一覧", exact: true }).isVisible(), true);
     assert.equal(await page.getByRole("link", { name: "記事を閉じて一覧へ戻る" }).isVisible(), true);
     assert.equal(await page.locator(".cl-backdrop").isVisible(), true);
     assert.equal(await page.locator("[data-slide-step]:visible").count(), count);
