@@ -1,6 +1,7 @@
 ---
 import Layout from "@layouts/Layout.astro";
 import ArticlePaper from "@components/ArticlePaper.astro";
+import Toc from "@components/Toc.astro";
 import ChevronRight from "../../icons/chevron-right.svg";
 import PresentationIcon from "../../icons/presentation.svg";
 import SingleColumnIcon from "../../icons/single-column.svg";
@@ -24,6 +25,10 @@ const tocHeadings: TocHeading[] = headings.map(({ id, title, chapter }) => ({ id
 <Layout title={`${deck.data.title} | Dispositif`} slides>
   <style slot="head" is:inline set:html={css}></style>
   <div class="deck" data-deck-slug={deck.slug}>
+    <header class="deck-header" data-slide-header hidden>
+      <Toc headings={tocHeadings} variant="horizontal" />
+      <output aria-label="現在位置"></output>
+    </header>
     <ArticlePaper headings={tocHeadings} slides>
       <button slot="toolbar" type="button" class="cl-icon-button" data-slide-view-toggle aria-label="スライドに戻る" hidden>
         <PresentationIcon class="deck-to-present" aria-hidden="true" />
@@ -32,12 +37,11 @@ const tocHeadings: TocHeading[] = headings.map(({ id, title, chapter }) => ({ id
       <div class="cl-reader deck-content font-noto-sans">
         <div class="post" set:html={html} />
       </div>
-      <nav slot="footer" class="deck-controls not-prose" data-slide-controls aria-label="ページ送り" hidden>
-        <button type="button" class="cl-icon-button" data-slide-prev aria-label="前へ"><ChevronRight aria-hidden="true" /></button>
-        <output aria-label="現在位置"></output>
-        <button type="button" class="cl-icon-button" data-slide-next aria-label="次へ"><ChevronRight aria-hidden="true" /></button>
-      </nav>
     </ArticlePaper>
+    <nav class="deck-controls" data-slide-controls aria-label="ページ送り" hidden>
+      <button type="button" class="cl-icon-button" data-slide-prev aria-label="前へ"><ChevronRight aria-hidden="true" /></button>
+      <button type="button" class="cl-icon-button" data-slide-next aria-label="次へ"><ChevronRight aria-hidden="true" /></button>
+    </nav>
   </div>
 </Layout>
 

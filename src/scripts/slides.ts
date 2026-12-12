@@ -20,12 +20,15 @@ function startDeck(deck: HTMLElement) {
   const steps = pages.map((page) => [...page.querySelectorAll<HTMLElement>(":scope > [data-slide-step]")]);
   const scrollport = deck.querySelector<HTMLElement>(".cl-article-scrollport")!;
   const toolbar = deck.querySelector<HTMLElement>(".cl-toolbar")!;
+  const readingToolbar = toolbar.parentElement!;
+  const header = deck.querySelector<HTMLElement>("[data-slide-header]")!;
+  const horizontalToc = header.querySelector<HTMLElement>(".toc-horizontal");
   const toc = deck.querySelector<HTMLDetailsElement>(".cl-mobile-toc")!;
   const tocLists = [...deck.querySelectorAll("[data-toc-variant]")].map((nav) => nav.querySelectorAll("a.toc-link"));
   const controls = deck.querySelector<HTMLElement>("[data-slide-controls]")!;
   const previous = controls.querySelector<HTMLButtonElement>("[data-slide-prev]")!;
   const next = controls.querySelector<HTMLButtonElement>("[data-slide-next]")!;
-  const position = controls.querySelector<HTMLOutputElement>("output")!;
+  const position = header.querySelector<HTMLOutputElement>("output")!;
   const view = deck.querySelector<HTMLButtonElement>("[data-slide-view-toggle]")!;
   let reading = false;
   let readingAnchor = 0;
@@ -66,16 +69,30 @@ function startDeck(deck: HTMLElement) {
       section.dataset.slideProgress = String(reading ? steps[i].length : i === index ? step : 0);
       for (const [j, block] of steps[i].entries()) block.hidden = !reading && j >= step;
     }
+    const viewName = reading ? "read" : "present";
+    const viewChanged = deck.dataset.slideView !== viewName;
+    const pageChanged = index !== tocIndex;
+    if (viewChanged) {
+      if (reading) readingToolbar.prepend(toolbar);
+      else header.append(toolbar);
+      header.hidden = reading;
+      controls.hidden = reading;
+      view.setAttribute("aria-label", reading ? "スライドに戻る" : "通読する");
+      deck.dataset.slideView = viewName;
+    }
     markTocPage(index);
+    if (!reading && (viewChanged || pageChanged)) revealTocLink();
     previous.setAttribute("aria-disabled", String(index === 0 && step === 0));
     next.setAttribute("aria-disabled", String(index === pages.length - 1 && step === steps[index].length));
     position.value = `${index + 1} / ${pages.length}`
       + (steps[index].length ? ` · 段階 ${step} / ${steps[index].length}` : "");
-    controls.hidden = reading;
-    view.setAttribute("aria-label", reading ? "スライドに戻る" : "通読する");
-    deck.dataset.slideView = reading ? "read" : "present";
     scrollableMath();
     deck.dispatchEvent(new Event("slides:change"));
+  }
+
+  function revealTocLink() {
+    horizontalToc?.querySelector('[aria-current="location"]')
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   function writeHistory(hash: string, push = false) {
@@ -134,7 +151,7 @@ function startDeck(deck: HTMLElement) {
       showTarget(null, Boolean(active && article.contains(active)));
     } else if (step > prevStep) {
       const block = steps[index][step - 1];
-      if (block.getBoundingClientRect().bottom > controls.getBoundingClientRect().top) {
+      if (block.getBoundingClientRect().bottom > scrollport.getBoundingClientRect().bottom) {
         block.scrollIntoView({ block: "end", inline: "nearest" });
       }
     }
@@ -234,9 +251,10 @@ function startDeck(deck: HTMLElement) {
   }, { passive: true });
 
   mountDeckWidgets(deck);
-  restore(location.hash);
   view.hidden = false;
+  restore(location.hash);
   new ResizeObserver(scrollableMath).observe(article);
+  if (horizontalToc) new ResizeObserver(revealTocLink).observe(horizontalToc);
   void document.fonts.ready.then(scrollableMath);
 }
 

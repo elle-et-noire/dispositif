@@ -44,11 +44,52 @@
 }
 
 @media screen {
-  [data-slide-view="present"] .cl-toc { display: none; }
+  .deck[data-slide-view="present"] {
+    --deck-gutter: clamp(2.75rem, 4.5vw, 4rem);
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deck-header {
+    grid-area: 1 / 1;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: .5rem;
+    padding: 0 .75rem;
+    background: var(--note-surface);
+    color: var(--cl-ink);
+    box-shadow: var(--note-shadow);
+  }
+
+  .deck-header .toc-horizontal {
+    --toc-height: auto;
+    --toc-scrollbar-size: 3px;
+    --toc-content-offset: 0rem;
+    overscroll-behavior-x: contain;
+    margin-block: .5rem;
+  }
+  .deck-header output {
+    font: 500 .85rem/1.5 var(--font-system);
+    font-variant-numeric: tabular-nums;
+  }
+  .deck-header .cl-toolbar { padding-top: 0; height: var(--cl-toolbar-row); }
+
+  [data-slide-view="present"] .cl-article-scrollport {
+    grid-area: 2 / 1;
+    position: relative;
+  }
+  [data-slide-view="present"] :is(.cl-sidebar, .cl-mobile-toc) { display: none; }
   [data-slide-view="present"] .cl-article {
     align-self: stretch;
+    width: calc(100% - 2 * var(--deck-gutter));
     max-width: none;
-    margin-bottom: 1.5rem;
+    margin-block: .75rem;
   }
   [data-slide-view="present"] :is(.cl-layout, .deck-content, .deck-content > .post) {
     display: flex;
@@ -56,11 +97,9 @@
     flex-direction: column;
   }
   [data-slide-view="present"] .cl-layout { margin: 0; }
-  [data-slide-view="present"] .cl-mobile-toc { display: block; }
-  [data-slide-view="present"] .cl-toolbar { padding: .25rem .75rem; }
   [data-slide-view="present"] .slide {
     flex: 1;
-    padding: clamp(1rem, 3.7vw, 3.2rem);
+    padding: clamp(.75rem, 3.7vw, 3.2rem);
     margin: 0;
     font-size: clamp(1.05rem, 2vw, 1.54rem);
     line-height: 1.65;
@@ -80,32 +119,39 @@
   [data-slide-view="present"] .slide > p,
   [data-slide-view="present"] .slide [data-slide-step] > p { margin-block: .6em; }
   [data-slide-view="present"] .slide .scrollable > mjx-container[display="true"] { margin-block: .5em; }
-}
+  [data-slide-view="present"] .deck-content :is([data-slide], .slide [id], [data-slide-step]) {
+    scroll-margin-block: 1rem;
+  }
 
-.deck-controls {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: .4rem;
-  padding: .25rem .75rem;
-  border-radius: 0 0 var(--note-radius) var(--note-radius);
-  background: var(--note-surface);
-}
+  .deck-controls {
+    grid-area: 2 / 1;
+    z-index: 30;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .deck-controls .cl-icon-button {
+    align-items: center;
+    width: var(--deck-gutter);
+    height: 3.5rem;
+    pointer-events: auto;
+  }
+  .deck-controls .cl-icon-button:focus-visible { outline-offset: -4px; }
+  .deck-controls [data-slide-prev] svg { transform: scaleX(-1); }
+  .deck-controls [aria-disabled="true"] { opacity: .55; cursor: default; }
 
-.deck-controls .cl-icon-button {
-  align-items: center;
-  width: 44px;
-  height: 44px;
+  @media (max-width: 36rem) {
+    .deck-header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 0;
+    }
+    .deck-header .toc-horizontal {
+      grid-area: 2 / 1 / 3 / -1;
+      margin-block: 0 .5rem;
+    }
+  }
 }
-
-.deck-controls [data-slide-prev] { justify-self: start; }
-.deck-controls [data-slide-prev] svg { transform: scaleX(-1); }
-.deck-controls [data-slide-next] { justify-self: end; }
-.deck-controls [aria-disabled="true"] { opacity: .55; cursor: default; }
-.deck-controls output { font-size: clamp(.75rem, 2vw, .96rem); font-variant-numeric: tabular-nums; }
 
 .slide-widget button {
   min-height: 44px;
@@ -267,7 +313,7 @@
 @page { size: A4 landscape; margin: 12mm; }
 @media print {
   [data-page-kind="slides"] main { min-height: 0; padding: 0; background: white; }
-  [data-page-kind="slides"] [data-site-header], .deck-controls, [data-widget-controls] { display: none !important; }
+  [data-page-kind="slides"] [data-site-header], .deck-header, .deck-controls, [data-widget-controls] { display: none !important; }
   .deck .cl-article { width: 100%; max-width: none; margin: 0; background: white; box-shadow: none; }
   .deck .cl-layout { display: block; margin: 0; }
   .deck .deck-content { color: black; }

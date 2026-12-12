@@ -4,7 +4,7 @@ import TocList from "./TocList.astro";
 
 interface Props {
   headings: TocHeading[];
-  variant?: "header" | "sidebar" | "mobile";
+  variant?: "header" | "sidebar" | "mobile" | "horizontal";
   slides?: boolean;
 }
 
@@ -33,6 +33,10 @@ const { headings, variant = "header", slides = false } = Astro.props;
         </div>
       </nav>
     </details>
+  ) : variant === "horizontal" ? (
+    <nav aria-label="目次" data-toc-variant="horizontal" data-no-slide-nav tabindex="0" class="toc toc-scrollable toc-horizontal not-prose">
+      <TocList headings={headings} />
+    </nav>
   ) : (
     <details
       data-toc
