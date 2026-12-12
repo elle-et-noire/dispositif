@@ -14,6 +14,7 @@ interface Props {
   description?: string;
   headings?: Heading[];
   article?: boolean;
+  slides?: boolean;
 }
 
 const {
@@ -21,14 +22,17 @@ const {
   description = "Description of something with working codes",
   headings = [],
   article = false,
+  slides = false,
 } = Astro.props;
+
+const paper = article || slides;
 ---
 
 <!doctype html>
-<html lang="ja" class="antialiased" data-page-kind={article ? "article" : "index"} transition:animate="none">
+<html lang="ja" class="antialiased" data-page-kind={article ? "article" : slides ? "slides" : "index"} data-article-paper={paper || undefined} transition:animate="none">
   <head>
     <meta charset="UTF-8" />
-    <script is:inline>
+    {!slides && <script is:inline>
       (() => {
       // With JavaScript enabled, keep the article out of the first paint until
       // the reader has selected its initial column layout and restored its position.
@@ -195,7 +199,7 @@ const {
       armReaderFallback();
       document.addEventListener("astro:after-swap", armReaderFallback);
       })();
-    </script>
+    </script>}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
@@ -203,15 +207,15 @@ const {
     <!-- The same page with ?columns= (the column layout) is not another page. -->
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <title>{title}</title>
-    <ClientRouter />
+    {!slides && <ClientRouter />}
     <slot name="head" />
   </head>
   <body>
     <main class="min-h-svh bg-(--site-background) pb-12">
-      <SiteHeader fixed toc={headings.length > 0}>
+      <SiteHeader toc={headings.length > 0}>
         <Toc headings={headings} />
       </SiteHeader>
-      <div class="article-index-shell" inert={article} aria-hidden={article ? "true" : undefined} tabindex={article ? undefined : 0} role={article ? undefined : "region"} aria-label={article ? undefined : "記事一覧"}>
+      <div class="article-index-shell" inert={paper} aria-hidden={paper ? "true" : undefined} tabindex={paper ? undefined : 0} role={paper ? undefined : "region"} aria-label={paper ? undefined : "記事一覧"}>
         <ArticleIndex />
       </div>
       <slot />

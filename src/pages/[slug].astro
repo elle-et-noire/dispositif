@@ -5,11 +5,10 @@ import ArticleInteractions from "@components/ArticleInteractions.astro";
 import ColumnLayout from "@components/ColumnLayout.astro";
 import SingleColumnIcon from "../icons/single-column.svg";
 import MultiColumnIcon from "../icons/multi-column.svg";
-import Toc from "@components/Toc.astro";
+import ArticlePaper from "@components/ArticlePaper.astro";
 import { markdownToHtml } from "@lib/convert";
 import { mathFontFaces, separateMathFontFaces } from "@lib/math-fonts";
 import { getAllSlugs, getPostBySlug } from "@lib/post";
-import { withBase } from "@lib/base";
 
 export function getStaticPaths() {
   return getAllSlugs().map((slug) => ({
@@ -54,61 +53,21 @@ const { css, faces: mathFaces } = separateMathFontFaces(mathCss, mathFontFaces(h
     )
   }
 
-  {/* A light tint over the list behind, which globals.css blurs with a
-      filter on the list itself. Why not with backdrop-filter here is in
-      docs/column-layout.md ("操作への応答"). */}
-  <div
-    aria-hidden="true"
-    class="cl-backdrop fixed inset-0 z-10 block cursor-pointer bg-[#76ddfc]/15"
-  ></div>
-
-  <div class="cl-article-scrollport" tabindex="0" role="region" aria-label="記事本文">
-    {/* Pointer-only: the background around the paper. Keyboard and screen
-        reader users get the same action from .cl-close, so this link is kept
-        out of the Tab order and the accessibility tree. */}
-    <a
-      href={withBase()}
-      data-astro-prefetch="hover"
-      tabindex="-1"
-      aria-hidden="true"
-      class="cl-dismiss block cursor-pointer"
-    ></a>
-    <article class="cl-article prose relative z-20 mx-auto mt-8 flex w-[calc(100%-1rem)] max-w-[68rem] flex-col">
-      <div class="cl-layout grid min-w-0 grid-cols-1">
-        <aside class="cl-sidebar">
-          <div class="cl-sidebar-stack">
-            <div class="cl-toolbar not-prose">
-              <button class="cl-toggle" type="button" aria-pressed="false" aria-label="n段表示" title="n段表示に切り替える">
-                <MultiColumnIcon class="cl-toggle-to-multi" aria-hidden="true" />
-                <SingleColumnIcon class="cl-toggle-to-single" aria-hidden="true" />
-              </button>
-              <Toc headings={headings} variant="mobile" />
-              <a
-                href={withBase()}
-                data-astro-prefetch="hover"
-                aria-label="記事を閉じて一覧へ戻る"
-                class="cl-close"
-              >
-                <span class="batsu" aria-hidden="true"></span>
-              </a>
-            </div>
-            <div class="cl-toc hidden md:flex">
-              <Toc headings={headings} variant="sidebar" />
-            </div>
-          </div>
-        </aside>
-        <ColumnLayout>
-          <div class="cl-source min-w-0 w-full font-noto-sans">
-            <h1 class="article-title">
-              {data.title}
-            </h1>
-            <DateInfo data={data} class="text-xs sm:text-base" />
-            <div class="post" set:html={html} />
-          </div>
-        </ColumnLayout>
+  <ArticlePaper headings={headings}>
+    <button slot="toolbar" class="cl-toggle cl-icon-button" type="button" aria-pressed="false" aria-label="n段表示" title="n段表示に切り替える">
+      <MultiColumnIcon class="cl-toggle-to-multi" aria-hidden="true" />
+      <SingleColumnIcon class="cl-toggle-to-single" aria-hidden="true" />
+    </button>
+    <ColumnLayout>
+      <div class="cl-source min-w-0 w-full font-noto-sans">
+        <h1 class="article-title">
+          {data.title}
+        </h1>
+        <DateInfo data={data} class="text-xs sm:text-base" />
+        <div class="post" set:html={html} />
       </div>
-    </article>
-  </div>
+    </ColumnLayout>
+  </ArticlePaper>
 
   <ArticleInteractions />
 </Layout>

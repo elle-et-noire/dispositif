@@ -8,6 +8,8 @@ export type Heading = {
   html: string;
 };
 
+export type TocHeading = Heading | { level: Heading["level"]; id: string; text: string };
+
 // 本文の h2・h3 から目次を作る rehype プラグイン。rehype-slug の後に置き、本文の
 // 見出しと同じ木から id と文字を読む。
 //
