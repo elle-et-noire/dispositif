@@ -20,7 +20,7 @@ const { html, css, headings } = await renderDeck(deck);
     <div class="deck-toolbar">
       <details class="deck-toc">
         <summary>目次</summary>
-        <nav aria-label="講演の目次">
+        <nav aria-label="記事の目次">
           <ol>
             {headings.map(({ id, title, chapter }) => (
               <li class:list={{ "toc-chapter": chapter }}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>

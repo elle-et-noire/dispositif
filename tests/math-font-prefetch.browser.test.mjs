@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BASE_URL, engines, launch, storeColumns, waitForColumnLayout } from "./browser.mjs";
+import { articleCard, BASE_URL, engines, launch, storeColumns, waitForColumnLayout } from "./browser.mjs";
 
 
 const mathFontRequests = page => page.evaluate(() => performance.getEntriesByType('resource')
@@ -26,7 +26,7 @@ for (const [name, engine] of engines) {
       assert.deepEqual(await mathFontRequests(page), []);
 
       // A finger resting on a card (before a scroll) is not a hover.
-      const math = page.locator('a[href$="symmetric-polynomial/"]');
+      const math = articleCard(page);
       await math.dispatchEvent('pointerover', { pointerType: 'touch', bubbles: true });
       await page.waitForTimeout(300);
       assert.deepEqual(await mathFontRequests(page), [], 'a touch should not prefetch');
@@ -92,7 +92,7 @@ for (const [name, engine] of engines) {
         await storeColumns(page, mode);
         await page.goto(BASE_URL);
         await page.evaluate(() => document.fonts.ready);
-        const math = page.locator('a[href$="symmetric-polynomial/"]');
+        const math = articleCard(page);
         const fonts = JSON.parse(await math.getAttribute('data-math-fonts'));
         const families = fonts.map(([family]) => family);
         await math.hover();
@@ -156,10 +156,10 @@ for (const [name, engine] of engines) {
       });
       await page.goto(BASE_URL);
       await page.evaluate(() => document.fonts.ready);
-      const familiesOf = async slug => JSON.parse(await page.locator(`a[href$="${slug}/"]`).getAttribute('data-math-fonts'))
+      const familiesOf = async slug => JSON.parse(await articleCard(page, slug).getAttribute('data-math-fonts'))
         .map(([family]) => family);
       const families = await familiesOf('symmetric-polynomial');
-      const math = page.locator('a[href$="symmetric-polynomial/"]');
+      const math = articleCard(page);
       await math.hover();
       await page.waitForTimeout(300);
       await math.click();
@@ -201,7 +201,7 @@ for (const [name, engine] of engines) {
       // Another math article: only the rules of faces loaded here go.
       const other = 'tips-julia';
       const otherFamilies = await familiesOf(other);
-      await swap(() => page.locator(`a[href$="${other}/"]`).evaluate(link => link.click()));
+      await swap(() => articleCard(page, other).evaluate(link => link.click()));
       assert.ok(page.url().endsWith(`/${other}/`));
       const rules = await page.evaluate(() => [...document.querySelectorAll('style[data-math-font]')].map(style => style.dataset.mathFont));
       assert.deepEqual(rules.sort(), otherFamilies.filter(family => !families.includes(family)).sort());

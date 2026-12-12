@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BASE_URL, engines, launch } from "./browser.mjs";
+import { articleCard, BASE_URL, engines, launch } from "./browser.mjs";
 
 
 // Columns that a slot shows but that lie outside the viewport, and whether
@@ -89,7 +89,7 @@ const checkPremount = async (engine) => {
         }).observe(source);
       }, { once: true });
     });
-    await page.locator('a[href$="symmetric-polynomial/"]').click();
+    await articleCard(page).click();
     await page.waitForFunction(() => document.documentElement.classList.contains('cl-multi')
       && !document.documentElement.classList.contains('cl-pending'));
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -186,7 +186,7 @@ const checkDirectPremount = async (engine) => {
     // navigation has already premounted the article.
     await page.locator('.cl-close:visible').click();
     await page.waitForSelector('html[data-page-kind="index"]');
-    await page.locator('a[href$="symmetric-polynomial/"]').first().click();
+    await articleCard(page).click();
     await page.waitForFunction(() => document.documentElement.classList.contains('cl-multi')
       && !document.documentElement.classList.contains('cl-pending'));
     assert.equal(await page.locator('.cl-source').count(), 1);

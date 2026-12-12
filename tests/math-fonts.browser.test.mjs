@@ -4,7 +4,7 @@ import { readdir, stat } from "node:fs/promises";
 import { promisify } from "node:util";
 import test from "node:test";
 import { chromium } from "playwright-core";
-import { BASE_URL, launch, storeColumns, waitForColumnLayout } from "./browser.mjs";
+import { articleCard, BASE_URL, launch, storeColumns, waitForColumnLayout } from "./browser.mjs";
 
 const run = promisify(execFile);
 const ROOT = new URL("../", import.meta.url);
@@ -49,7 +49,7 @@ test("フォント準備を再実行しても配信を維持し、1段・n段・
       try {
         await storeColumns(page, mode);
         await page.goto(BASE_URL);
-        await page.locator('a[href*="/symmetric-polynomial"]').first().click();
+        await articleCard(page).click();
         await page.waitForURL("**/symmetric-polynomial/");
         await waitForColumnLayout(page);
         await assertMathFonts(page);

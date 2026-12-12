@@ -59,11 +59,5 @@ export function getPostBySlug(slug: string): Omit<Post, "slug"> {
 
 export function getAllPosts(): Post[] {
   const slugs = getAllSlugs();
-  const posts = slugs.map((slug) => ({ slug, ...getPostBySlug(slug) }));
-
-  // 公開日の降順（新しい記事が先頭）
-  return posts.sort((a, b) => {
-    const byDate = Date.parse(b.data.publish) - Date.parse(a.data.publish);
-    return byDate || a.slug.localeCompare(b.slug);
-  });
+  return slugs.map((slug) => ({ slug, ...getPostBySlug(slug) }));
 }

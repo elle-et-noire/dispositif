@@ -209,7 +209,6 @@ const {
     <main class="min-h-svh bg-[#a0bac8] pb-12">
       <header data-site-header class:list={["fixed inset-x-0 top-0 z-0 w-full bg-[#f8f8f8] pb-2 pt-4 text-center font-system text-lg text-[#112b45] underline decoration-yellow-300 decoration-4 underline-offset-[12px] shadow-[0_1px_1px_1px_rgba(0,0,0,0.3)] md:text-2xl", { "site-header--toc": headings.length > 0 }]}>
         <a href={withBase()} class="site-article-index text-inherit decoration-inherit">記事一覧</a>
-        {!article && <a href={withBase("slides/")} data-astro-reload class="absolute right-4 top-4 text-sm font-system">講演一覧</a>}
         <Toc headings={headings} />
       </header>
       <div class="article-index-shell" inert={article} aria-hidden={article ? "true" : undefined} tabindex={article ? undefined : 0} role={article ? undefined : "region"} aria-label={article ? undefined : "記事一覧"}>

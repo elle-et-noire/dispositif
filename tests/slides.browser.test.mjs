@@ -5,6 +5,20 @@ import { BASE_URL, engines, launch } from "./browser.mjs";
 const deck = new URL("slides/symmetric-polynomial/", BASE_URL).href;
 
 for (const [name, engine] of engines) {
+  test(`${name}: 記事一覧からスライドを開き、ページを送って一覧へ戻れる`, async (t) => {
+    const browser = await launch(engine);
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    await page.goto(BASE_URL);
+    const card = page.locator(`[data-article-index] a[href="${new URL(deck).pathname}"]`);
+    await card.press("Enter");
+    await page.getByRole("button", { name: "次へ" }).click();
+    await page.getByRole("button", { name: "x = 1" }).waitFor();
+    await page.getByRole("link", { name: "記事一覧" }).click();
+    await card.waitFor();
+    assert.equal(page.url(), BASE_URL);
+  });
+
   test(`${name}: 式参照で非表示の段階が開き、ブラウザー履歴で元のページへ戻る`, async (t) => {
     const browser = await launch(engine);
     t.after(() => browser.close());
@@ -65,7 +79,7 @@ for (const [name, engine] of engines) {
     assert.equal(await page.locator(".young-figure rect").count(), 3);
   });
 
-  test(`${name}: 通読と印刷で段階を表示し、発表に戻ると元のページにいる`, async (t) => {
+  test(`${name}: 通読と印刷で段階を表示し、スライドに戻ると元のページにいる`, async (t) => {
     const browser = await launch(engine);
     t.after(() => browser.close());
     const page = await browser.newPage();
@@ -78,7 +92,7 @@ for (const [name, engine] of engines) {
     await page.getByRole("button", { name: "通読する" }).click();
     assert.equal(await page.locator("[data-slide-step]:visible").count(), count);
     assert.equal(new URL(page.url()).hash, "#young");
-    await page.getByRole("button", { name: "発表表示に戻る" }).click();
+    await page.getByRole("button", { name: "スライドに戻る" }).click();
     assert.equal(await page.locator("[data-slide]:visible").getAttribute("data-slide"), "young");
 
     await page.emulateMedia({ media: "print" });
@@ -90,7 +104,7 @@ for (const [name, engine] of engines) {
 
     await page.goto(`${deck}#summary`);
     await page.getByRole("button", { name: "通読する" }).click();
-    await page.getByRole("button", { name: "発表表示に戻る" }).click();
+    await page.getByRole("button", { name: "スライドに戻る" }).click();
     assert.equal(await page.locator("[data-slide]:visible").getAttribute("data-slide"), "summary");
   });
 }

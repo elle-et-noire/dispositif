@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { chromium } from "playwright-core";
 import { toggleColumns } from "./column-controls.mjs";
-import { BASE_URL, ARTICLE_URL, launch, storeColumns, waitForColumnLayout } from "./browser.mjs";
+import { articleCard, BASE_URL, ARTICLE_URL, launch, storeColumns, waitForColumnLayout } from "./browser.mjs";
 
 const settle = (page) => page.evaluate(async () => {
   for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
@@ -14,7 +14,7 @@ test("一覧へ戻るとき、ポインターでは復元直後の枠を抑え�
   try {
     await storeColumns(page, "multi");
     await page.goto(BASE_URL);
-    const card = page.locator("[data-article-index] a").first();
+    const card = articleCard(page);
     const href = await card.getAttribute("href");
     const openArticle = async () => {
       await card.click();
