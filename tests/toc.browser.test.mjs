@@ -212,7 +212,7 @@ test("1段のサイドバー目次とn段の上部目次を切り替えて使え
           await page.locator(".cl-toolbar > a").click();
           await page.waitForURL(BASE_URL);
           assert.equal(await page.locator("[data-toc-variant=header]").count(), 0);
-          assert.equal(await page.locator("[data-site-header] a").innerText(), "記事一覧");
+          assert.equal(await page.locator("[data-site-header] .site-article-index").innerText(), "記事一覧");
           await page.locator('a[href*="/tips-julia"]').first().click();
           await page.waitForSelector('[data-site-header] [data-toc-variant=header][data-ready="true"]', { state: "attached" });
           assert.equal(await page.locator("[data-toc-variant=header]").count(), 1);

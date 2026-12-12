@@ -1,0 +1,29 @@
+---
+import { withBase } from "@lib/base";
+import "@styles/slides.css";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={withBase("favicon.ico")} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <title>{title} | Dispositif</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="slides-header">
+      <a class="slides-brand" href={withBase()}>Dispositif</a>
+      <a href={withBase("slides/")} aria-current={Astro.url.pathname.endsWith("/slides/") ? "page" : undefined}>講演一覧</a>
+    </header>
+    <slot />
+  </body>
+</html>

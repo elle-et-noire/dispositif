@@ -19,25 +19,25 @@ export type Post = {
   data: PostFrontmatter;
 };
 
-function normalizeDate(slug: string, field: string, value: unknown): string {
+function normalizeDate(file: string, field: string, value: unknown): string {
   const date = value instanceof Date ? value : typeof value === "string" ? new Date(value) : null;
   if (!date || Number.isNaN(date.getTime())) {
-    throw new Error(`post/${slug}.md: frontmatter の ${field} は有効な日付で指定してください`);
+    throw new Error(`${file}: frontmatter の ${field} は有効な日付で指定してください`);
   }
   return date.toISOString().slice(0, 10);
 }
 
-function parseFrontmatter(slug: string, data: Record<string, unknown>): PostFrontmatter {
+export function parseFrontmatter(file: string, data: Record<string, unknown>): PostFrontmatter {
   if (typeof data.title !== "string" || data.title.trim() === "") {
-    throw new Error(`post/${slug}.md: frontmatter の title は必須です`);
+    throw new Error(`${file}: frontmatter の title は必須です`);
   }
   return {
     ...data,
     title: data.title,
-    publish: normalizeDate(slug, "publish", data.publish),
+    publish: normalizeDate(file, "publish", data.publish),
     ...(data.lastUpdate === undefined
       ? {}
-      : { lastUpdate: normalizeDate(slug, "lastUpdate", data.lastUpdate) }),
+      : { lastUpdate: normalizeDate(file, "lastUpdate", data.lastUpdate) }),
   };
 }
 
@@ -53,7 +53,7 @@ export function getPostBySlug(slug: string): Omit<Post, "slug"> {
   const { content, data } = matter(markdown);
   return {
     content,
-    data: parseFrontmatter(slug, data),
+    data: parseFrontmatter(`post/${slug}.md`, data),
   };
 }
 

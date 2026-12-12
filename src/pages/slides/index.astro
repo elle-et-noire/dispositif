@@ -1,0 +1,21 @@
+---
+import SlideLayout from "@layouts/SlideLayout.astro";
+import { withBase } from "@lib/base";
+import { getAllDecks } from "@lib/slides";
+
+const decks = getAllDecks();
+---
+
+<SlideLayout title="講演一覧">
+  <main class="slides-index">
+    <h1>講演一覧</h1>
+    <ul>
+      {decks.map(({ slug, data }) => (
+        <li>
+          <a href={withBase(`slides/${encodeURIComponent(slug)}/`)}>{data.title}</a>
+          <time datetime={data.publish}>{data.publish}</time>
+        </li>
+      ))}
+    </ul>
+  </main>
+</SlideLayout>
