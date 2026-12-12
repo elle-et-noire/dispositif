@@ -46,7 +46,7 @@ Consult these guides before working on related tasks:
 ## GitとPR
 
 - rebaseとforce pushはしない。`reset --hard` してから押し直すこともしない。PRのブランチを新しいmainに合わせるときは `git merge main` を使い、pushした後の誤りは新しいコミットで直す。
-- コードとテストの変更は、ブランチを作ってPRにし、CIを通す。マージは、ユーザーがそのPRについて指示したときだけ行う。
+- コードとテストの変更は、ブランチを作ってPRにする。担当のCodexがCIの通過を確認し、`main` へのマージまで行う。ユーザーがレビュー待ちやマージ保留を指示した場合は、その指示に従う。
 - 文書だけの変更（`README.md`・`ROADMAP.md`・`AGENTS.md`・`docs/`）は、mainへ直接pushしてよい。CIはこれらの変更では動かない。
 - 既存のPRのブランチにコミットを足す前に、`gh pr view <番号> --json state` でマージされていないか確かめる。ユーザーは知らせずにマージすることがある。マージ済みなら、mainから新しいブランチを作って別のPRにする。
 
