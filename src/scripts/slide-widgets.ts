@@ -8,12 +8,12 @@ export function mountDeckWidgets(deck: HTMLElement) {
   const visible = new Set<HTMLElement>();
   const pending = new Set<HTMLElement>();
   const updates = new Map<HTMLElement, (state: WidgetState) => void>();
-  let step = 0;
 
   function sync(host: HTMLElement) {
     const active = visible.has(host) && !host.closest("[hidden]") && !document.hidden;
     const update = updates.get(host);
     if (update) {
+      const step = Number(host.closest<HTMLElement>("[data-slide]")?.dataset.slideProgress ?? 0);
       update({ active, step });
     } else if (active && !pending.has(host)) {
       pending.add(host);
@@ -44,9 +44,6 @@ export function mountDeckWidgets(deck: HTMLElement) {
     }
   });
   for (const host of hosts) observer.observe(host);
-  deck.addEventListener("slides:change", (event) => {
-    step = (event as CustomEvent<WidgetState>).detail.step;
-    for (const host of hosts) sync(host);
-  });
+  deck.addEventListener("slides:change", () => hosts.forEach(sync));
   document.addEventListener("visibilitychange", () => hosts.forEach(sync));
 }

@@ -1,4 +1,4 @@
-import { diagram, diagramLabel, maxColumns, maxRows, partitionLabel, type YoungDiagram } from "./young-diagram";
+import { diagram, diagramLabel, diagramViewBox, maxColumns, maxRows, partitionLabel, type YoungDiagram } from "./young-diagram";
 import type { MountWidget } from "./widget";
 
 export const mount: MountWidget = (host, config) => {
@@ -39,6 +39,7 @@ export const mount: MountWidget = (host, config) => {
 
   function draw() {
     svg.innerHTML = diagram(partition);
+    svg.setAttribute("viewBox", diagramViewBox(partition));
     svg.setAttribute("aria-label", diagramLabel(partition));
     partitionText.textContent = partitionLabel(partition);
     total.textContent = String(partition.reduce((sum, value) => sum + value, 0));

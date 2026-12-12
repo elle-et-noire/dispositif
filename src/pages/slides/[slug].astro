@@ -16,22 +16,25 @@ const { html, css, headings } = await renderDeck(deck);
 
 <SlideLayout title={deck.data.title}>
   <style slot="head" is:inline set:html={css}></style>
-  <main class="deck">
-    <details class="deck-toc">
-      <summary>目次</summary>
-      <nav aria-label="講演の目次">
-        <ol>
-          {headings.map(({ id, title, chapter }) => (
-            <li class:list={{ "toc-chapter": chapter }}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>
-          ))}
-        </ol>
-      </nav>
-    </details>
+  <main class="deck" data-deck-slug={deck.slug}>
+    <div class="deck-toolbar">
+      <details class="deck-toc">
+        <summary>目次</summary>
+        <nav aria-label="講演の目次">
+          <ol>
+            {headings.map(({ id, title, chapter }) => (
+              <li class:list={{ "toc-chapter": chapter }}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>
+            ))}
+          </ol>
+        </nav>
+      </details>
+      <button type="button" data-slide-view hidden>通読する</button>
+    </div>
     <article aria-label={deck.data.title} set:html={html} />
     <nav class="deck-controls" data-slide-controls aria-label="ページ送り" hidden>
-      <button type="button" data-slide-prev><span aria-hidden="true">←</span> 前へ</button>
+      <button type="button" data-slide-prev><span aria-hidden="true">←</span> <span>前へ</span></button>
       <output aria-label="現在位置"></output>
-      <button type="button" data-slide-next>次へ <span aria-hidden="true">→</span></button>
+      <button type="button" data-slide-next><span>次へ</span> <span aria-hidden="true">→</span></button>
     </nav>
   </main>
 </SlideLayout>

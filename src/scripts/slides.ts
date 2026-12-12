@@ -23,13 +23,15 @@ function startDeck(deck: HTMLElement) {
   const previous = controls.querySelector<HTMLButtonElement>("[data-slide-prev]")!;
   const next = controls.querySelector<HTMLButtonElement>("[data-slide-next]")!;
   const position = controls.querySelector<HTMLOutputElement>("output")!;
+  const view = deck.querySelector<HTMLButtonElement>("[data-slide-view]")!;
+  let reading = false;
   let index = 0;
   let step = 0;
 
-  const heading = () => pages[index].querySelector<HTMLElement>("[data-slide-heading]") ?? pages[index];
+  const heading = (page = index) => pages[page].querySelector<HTMLElement>("[data-slide-heading]") ?? pages[page];
   const hashFor = (page: number) => "#" + encodeURIComponent(pages[page].dataset.slide!);
   const scrollableMath = () => {
-    for (const item of pages[index].querySelectorAll<HTMLElement>(".scrollable")) {
+    for (const item of (reading ? article : pages[index]).querySelectorAll<HTMLElement>(".scrollable")) {
       if (item.scrollWidth > item.clientWidth + 1 && item.clientWidth > 0) {
         item.tabIndex = 0;
         item.setAttribute("role", "region");
@@ -46,8 +48,9 @@ function startDeck(deck: HTMLElement) {
     index = page;
     step = reveal;
     for (const [i, section] of pages.entries()) {
-      section.hidden = i !== index;
-      for (const [j, block] of steps[i].entries()) block.hidden = i === index && j >= step;
+      section.hidden = !reading && i !== index;
+      section.dataset.slideProgress = String(reading ? steps[i].length : i === index ? step : 0);
+      for (const [j, block] of steps[i].entries()) block.hidden = !reading && j >= step;
       if (i === index) tocLinks[i].setAttribute("aria-current", "location");
       else tocLinks[i].removeAttribute("aria-current");
     }
@@ -55,8 +58,11 @@ function startDeck(deck: HTMLElement) {
     next.setAttribute("aria-disabled", String(index === pages.length - 1 && step === steps[index].length));
     position.value = `${index + 1} / ${pages.length}`
       + (steps[index].length ? ` · 段階 ${step} / ${steps[index].length}` : "");
+    controls.hidden = reading;
+    view.textContent = reading ? "発表表示に戻る" : "通読する";
+    deck.dataset.slideView = reading ? "read" : "present";
     scrollableMath();
-    deck.dispatchEvent(new CustomEvent("slides:change", { detail: { step } }));
+    deck.dispatchEvent(new Event("slides:change"));
   }
 
   function writeHistory(hash: string, push = false) {
@@ -66,22 +72,22 @@ function startDeck(deck: HTMLElement) {
   }
 
   function showTarget(target: HTMLElement | null, focus: boolean) {
-    if (!target || target === heading()) {
-      window.scrollTo(0, 0);
-      if (focus) heading().focus({ preventScroll: true });
-      return;
-    }
-    for (let parent: HTMLElement | null = target; parent && parent !== article; parent = parent.parentElement) {
+    const destination = target ?? heading();
+    for (let parent: HTMLElement | null = destination; parent && parent !== article; parent = parent.parentElement) {
       if (parent instanceof HTMLDetailsElement) parent.open = true;
     }
-    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (reading) destination.scrollIntoView({ block: "start", inline: "nearest" });
+    else if (destination === heading()) window.scrollTo(0, 0);
+    else destination.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (focus) {
-      if (target.tabIndex < 0) target.tabIndex = -1;
-      target.focus({ preventScroll: true });
+      if (destination.tabIndex < 0) destination.tabIndex = -1;
+      destination.focus({ preventScroll: true });
     }
   }
 
   function restore(hash: string, focus = false) {
+    reading = new URLSearchParams(location.search).get("view") === "read";
+    history.scrollRestoration = reading ? "auto" : "manual";
     const target = fragmentTarget(hash);
     const found = target ? pages.findIndex((page) => page.contains(target)) : -1;
     const page = found < 0 ? 0 : found;
@@ -89,11 +95,13 @@ function startDeck(deck: HTMLElement) {
     const stored = history.state?.slide;
     const savedStep = stored?.hash === hash && Number.isInteger(stored.step) ? stored.step : 0;
     apply(page, Math.min(steps[page].length, Math.max(savedStep, targetStep)));
-    showTarget(found < 0 ? null : target, focus);
+    if (reading && found < 0 && !focus) window.scrollTo(0, 0);
+    else showTarget(found < 0 ? null : target, focus);
   }
 
   function advance(direction: 1 | -1) {
     const prevPage = index;
+    const prevStep = step;
     const active = document.activeElement;
     if (direction === 1 && step < steps[index].length) apply(index, step + 1);
     else if (direction === -1 && step > 0) apply(index, step - 1);
@@ -105,16 +113,45 @@ function startDeck(deck: HTMLElement) {
     writeHistory(hashFor(index));
     if (prevPage !== index || active?.closest("[hidden]")) {
       showTarget(null, Boolean(active && article.contains(active)));
+    } else if (step > prevStep) {
+      const block = steps[index][step - 1];
+      if (block.getBoundingClientRect().bottom > controls.getBoundingClientRect().top) {
+        block.scrollIntoView({ block: "end", inline: "nearest" });
+      }
     }
   }
 
+  function readingPage() {
+    const line = Math.min(window.innerHeight / 3, 150);
+    const checked = pages.findLastIndex((page) => page.getBoundingClientRect().top <= line);
+    return checked < 0 ? 0 : checked;
+  }
+
+  view.addEventListener("click", () => {
+    const page = reading ? readingPage() : index;
+    reading = !reading;
+    const url = new URL(location.href);
+    if (reading) url.searchParams.set("view", "read");
+    else url.searchParams.delete("view");
+    url.hash = hashFor(page);
+    apply(page, page === index ? step : 0);
+    history.replaceState({ ...history.state, slide: { hash: url.hash, step } }, "", url);
+    history.scrollRestoration = reading ? "auto" : "manual";
+    showTarget(null, true);
+  });
+  toc.querySelector("summary")?.addEventListener("click", (event) => {
+    if (!toc.open) return;
+    event.preventDefault();
+    toc.open = false;
+    heading(reading ? readingPage() : index).focus();
+  });
   previous.addEventListener("click", () => advance(-1));
   next.addEventListener("click", () => advance(1));
   window.addEventListener("popstate", () => restore(location.hash, true));
   // Setting location.hash and browser fragment traversal also work for links outside the deck.
   window.addEventListener("hashchange", () => {
     const target = fragmentTarget(location.hash);
-    if (!target?.closest("[data-slide]")?.hasAttribute("hidden")) return;
+    if (!target?.closest("[hidden]")) return;
     restore(location.hash, true);
   });
   deck.addEventListener("click", (event) => {
@@ -140,10 +177,10 @@ function startDeck(deck: HTMLElement) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && toc.open) {
       toc.open = false;
-      heading().focus();
+      heading(reading ? readingPage() : index).focus();
       return;
     }
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+    if (reading || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
       || guarded(event.target) || !window.getSelection()?.isCollapsed) return;
     const direction = ["ArrowRight", "PageDown"].includes(event.key) ? 1
       : ["ArrowLeft", "PageUp"].includes(event.key) ? -1 : 0;
@@ -154,7 +191,7 @@ function startDeck(deck: HTMLElement) {
 
   let origin: Touch | undefined;
   article.addEventListener("touchstart", (event) => {
-    origin = event.touches.length === 1 && !guarded(event.target) ? event.touches[0] : undefined;
+    origin = !reading && event.touches.length === 1 && !guarded(event.target) ? event.touches[0] : undefined;
   }, { passive: true });
   article.addEventListener("touchcancel", () => { origin = undefined; });
   article.addEventListener("touchend", (event) => {
@@ -172,8 +209,7 @@ function startDeck(deck: HTMLElement) {
   if (!pages.length) return;
   mountDeckWidgets(deck);
   restore(location.hash);
-  controls.hidden = false;
-  history.scrollRestoration = "manual";
+  view.hidden = false;
   new ResizeObserver(scrollableMath).observe(article);
   void document.fonts.ready.then(scrollableMath);
 }

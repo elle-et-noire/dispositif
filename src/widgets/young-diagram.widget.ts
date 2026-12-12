@@ -1,5 +1,5 @@
 import { checkKeys, defineWidget } from "./widget";
-import { diagram, diagramLabel, maxColumns, maxRows, partitionLabel, type YoungDiagram } from "./young-diagram";
+import { diagram, diagramLabel, diagramViewBox, maxColumns, maxRows, partitionLabel, type YoungDiagram } from "./young-diagram";
 
 function parse(config: Record<string, unknown>): YoungDiagram {
   checkKeys(config, ["partition", "interactive"]);
@@ -18,7 +18,7 @@ function render({ partition }: YoungDiagram) {
     <figcaption>分割を箱で描く</figcaption>
     <div class="young-body">
       <div class="young-figure">
-        <svg viewBox="0 0 ${maxColumns * 26 + 4} ${maxRows * 26 + 4}" role="img" aria-label="${diagramLabel(partition)}">
+        <svg preserveAspectRatio="xMinYMin meet" viewBox="${diagramViewBox(partition)}" role="img" aria-label="${diagramLabel(partition)}">
           ${diagram(partition)}
         </svg>
         <p class="widget-total young-total" role="status">分割 <strong data-partition>${partitionLabel(partition)}</strong>
