@@ -1,0 +1,32 @@
+---
+import SlideLayout from "@layouts/SlideLayout.astro";
+import { getAllDecks, renderDeck, type Deck } from "@lib/slides";
+
+export function getStaticPaths() {
+  return getAllDecks().map((deck) => ({ params: { slug: deck.slug }, props: { deck } }));
+}
+
+interface Props {
+  deck: Deck;
+}
+
+const { deck } = Astro.props;
+const { html, css, headings } = await renderDeck(deck);
+---
+
+<SlideLayout title={deck.data.title}>
+  <style slot="head" is:inline set:html={css}></style>
+  <main class="deck">
+    <details class="deck-toc">
+      <summary>目次</summary>
+      <nav aria-label="講演の目次">
+        <ol>
+          {headings.map(({ id, title, chapter }) => (
+            <li class:list={{ "toc-chapter": chapter }}><a href={`#${encodeURIComponent(id)}`}>{title}</a></li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+    <article aria-label={deck.data.title} set:html={html} />
+  </main>
+</SlideLayout>

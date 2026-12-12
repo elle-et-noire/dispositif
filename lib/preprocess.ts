@@ -26,7 +26,7 @@ export type Preprocessed = {
   mathexprs: string[];
 };
 
-export function preprocessMarkdown(text: string): Preprocessed {
+export function preprocessMarkdown(text: string, slides = false): Preprocessed {
   const spacer = "\\hspace{0.2em}";
   const rsmashers = ["。", "、", "）", "，", "．", " ", "　", "-", "：", "", "(", "（"];
   const lsmashers = ["（", "-", "", ")", "）"];
@@ -55,7 +55,7 @@ export function preprocessMarkdown(text: string): Preprocessed {
     const block = node.type === "code";
     const label = (block ? "blockcode" : "inlinecode") + ord++;
     const source = text.slice(start, end);
-    evacuees[label] = node.type === "code" && node.lang ? fenceInfo(source) : source;
+    evacuees[label] = !slides && node.type === "code" && node.lang ? fenceInfo(source) : source;
     protectedText += text.slice(cursor, start) + `<${label}/>`;
     cursor = end;
   });
@@ -95,7 +95,10 @@ export function preprocessMarkdown(text: string): Preprocessed {
     return (nextop ? opener(string, offset) : closer(string, offset));
   }
 
-  const processible = protectedText.replace(/<!--[\s\S]*?-->/g, () => "") // インラインのコメントは取り除く
+  // スライドの区切りと診断には Markdown の元の行番号を使う。
+  const newlines = (source: string) => slides ? source.replace(/[^\n]/g, "") : "";
+  let processible = protectedText.replace(/<!--[\s\S]*?-->/g, newlines);
+  if (!slides) processible = processible // インラインのコメントは取り除く
     // Next.js/MDX 版の記事に残っている文字列式を、通常の Markdown/HTML として
     // 読める形へ戻す。コードは上で退避済みなので、掲載コードには作用しない。
     .replace(
@@ -109,7 +112,8 @@ export function preprocessMarkdown(text: string): Preprocessed {
     .replace(/\s*<\/details>/g, "\n\n</details>")
     .replace(/(!\[[\s\S]*?\]\([\s\S]*?\))\[([\s\S]*?)(?<!\\)\]/g, (_, p1: string, p2: string) => {
       return `${p1}\n\n<p class="img-caption text-center">${p2}</p>`;
-    }).replace(/\\\(/g, (_, offset: number, string: string) => opener(string, offset))
+    });
+  processible = processible.replace(/\\\(/g, (_, offset: number, string: string) => opener(string, offset))
     .replace(/\\\)/g, (_, offset: number, string: string) => closer(string, offset + 1))
     .replace(/\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$|\\begin\{([^\}]*)\}[\s\S]*?\\end\{\1\}/g, (math: string) => {
       rear = -1;  // dispmath の直下では rear = -1
@@ -117,11 +121,11 @@ export function preprocessMarkdown(text: string): Preprocessed {
       evacuees["dispmath" + ord] = math.replace(/(?<=\\\\|[^\\\$]|^)\$(?!\$)/g, dollarspacer);
       opnum = clnum = 0;
       nextop = true;
-      return `<dispmath${ord++}/>`;
+      return `<dispmath${ord++}/>` + newlines(math);
     }).replace(/\\\([\s\S]*?\\\)/g, (match: string) => { // \( \) のスペーシングは既に行われている
       rear = -1;
       evacuees["inmath" + ord] = match.replace(/(?<=\\\\|[^\\\$]|^)\$(?!\$)/g, dollarspacer);
-      return `<inmath${ord++}/>`;
+      return `<inmath${ord++}/>` + newlines(match);
     }).concat(" $").replace(/(?<=\\\\|[^\\]|^)\$([\s\S]*?(?:\\\\|[^\\]))(?=\$)/g, (match: string, p1: string, offset: number, string: string) => {
       if (opnum == clnum) {
         if (!nextop) {
@@ -138,11 +142,24 @@ export function preprocessMarkdown(text: string): Preprocessed {
       else nextop = op > cl;
       opnum += op;
       clnum += cl;
-      return (opnum > clnum ? "" : `<inmath${ord}/>`);
-    }).replace(/\s\$/, "").replace(/\\(eq)?ref\{[^}]*\}/g, (match: string) => {
+      return (opnum > clnum ? "" : `<inmath${ord}/>`) + newlines(match);
+    });
+  if (slides && !nextop && opnum <= clnum) {
+    const unfinished = processible.lastIndexOf(`<inmath${ord}/>`);
+    const line = processible.slice(0, unfinished).split("\n").length;
+    throw new Error(`本文 ${line} 行目の $ が閉じていません。`);
+  }
+  processible = (slides ? processible.slice(0, -2) : processible.replace(/\s\$/, "")).replace(/\\(eq)?ref\{[^}]*\}/g, (match: string) => {
       evacuees[`inmath${ord}`] = match;
-      return `<inmath${ord++}/>`;
-    }).replace(/:::details\s(.*)\r?\n([\s\S]*?):::/g, (_, title: string, content: string) => {
+      return `<inmath${ord++}/>` + newlines(match);
+    });
+  if (slides) {
+    const delimiter = /(?<!\\)(?:\$|\\[()[\]]|\\(?:begin|end)\{)/.exec(processible);
+    if (delimiter) {
+      const line = processible.slice(0, delimiter.index).split("\n").length;
+      throw new Error(`本文 ${line} 行目の数式の区切りを確認してください。`);
+    }
+  } else processible = processible.replace(/:::details\s(.*)\r?\n([\s\S]*?):::/g, (_, title: string, content: string) => {
       return `<details><summary>${title}</summary>${content.replace(/\r?\n/g, "<br/>")}</details>`;
     }).replace(/:::(def|thm)\s(.*)\r?\n([\s\S]*?):::/g, (_, env: string, title: string, content: string) => {
       return `<div class="box ${env}">
@@ -160,10 +177,11 @@ ${content}
     .replace(/\^\[([^\]]+)\]/g, (_, p1: string): string => {
       footnotes += `\n[^${++footnum}]: ${p1}\n`;
       return `<span class='has-tooltip relative items-center no-underline'><span class='inline-block tooltip balloon'>${p1}</span>[^${footnum}]</span>`;
-    }).concat(footnotes)
+    }).concat(footnotes);
+  if (!slides) processible = processible
     // 数式と文章の間の隙間を詰め、コードブロックの開始行は保つ。
-    .replace(/(<(?:inmath|dispmath)\d+\/>)(\r?\n|<br\/>)(?!(?:[ \t>]*\r?\n)*[^<\r\n]*<blockcode\d+\/>)/g, "$1")
-    .replace(/<((?:inmath|dispmath)\d+)\/>/g, (_, mode: string): string => {
+    .replace(/(<(?:inmath|dispmath)\d+\/>)(\r?\n|<br\/>)(?!(?:[ \t>]*\r?\n)*[^<\r\n]*<blockcode\d+\/>)/g, "$1");
+  processible = processible.replace(/<((?:inmath|dispmath)\d+)\/>/g, (_, mode: string): string => {
       const display = mode.substring(0, 8) == "dispmath";
       const index = mathexprs.length;
       mathexprs.push(evacuees[mode]); // 区切り記号付きの TeX をそのまま渡す

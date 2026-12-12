@@ -11,7 +11,7 @@ import { visit } from "unist-util-visit";
 import type { ShikiTransformer } from "shiki";
 import type { Root, Element } from "hast";
 
-import { preprocessMarkdown } from "./preprocess";
+import { preprocessMarkdown, type Preprocessed } from "./preprocess";
 import { renderArticleMath } from "./mathjax";
 import { mathFontFaces, type MathFont } from "./math-fonts";
 import { withBase } from "./base";
@@ -151,10 +151,14 @@ export const articleMathFonts = async (text: string): Promise<MathFont[]> => {
   return mathFontFaces(html, css);
 };
 
-const convert = async (text: string): Promise<Converted> => {
+const convert = async (text: string): Promise<Converted> => renderMarkdown(preprocessMarkdown(text));
+
+export async function renderMarkdown(
+  { processible, mathexprs }: Preprocessed,
+  slides?: (tree: Root, math: string[]) => void,
+): Promise<Converted> {
   // 数式・独自記法の前処理（lib/preprocess.ts）。数式は出現順の mathexprs へ収集され、
   // 本文にはプレースホルダ（data-im / data-dm の span）が残る。
-  const { processible, mathexprs } = preprocessMarkdown(text);
 
   // 収集した数式をビルド時に一括で CHTML へ組版する。
   const { html: mathHtml, css } = await renderArticleMath(mathexprs);
@@ -178,8 +182,12 @@ const convert = async (text: string): Promise<Converted> => {
       ],
     })
     .use(rehypeRaw)
-    .use(rehypeSlug)
-    .use(rehypeToc({ headings, mathHtml }))
+    .use(() => slides
+      ? (tree: Root) => slides(tree, mathHtml)
+      : (tree: Root) => {
+        rehypeSlug()(tree);
+        rehypeToc({ headings, mathHtml })()(tree);
+      })
     .use(rehypeSafeLinks)
     .use(rehypeArticleImages)
     .use(rehypeTaskListLabels)
@@ -195,4 +203,4 @@ const convert = async (text: string): Promise<Converted> => {
     .replace(/<span data-dm="(\d+)"><\/span>/g, (_, i: string) => `<span class="scrollable">${mathHtml[Number(i)] ?? ""}</span>`);
 
   return { html, css, headings };
-};
+}
